@@ -1,7 +1,7 @@
 ---
 title: VLESS + XHTTP + Reality + XMUX：当前技术天花板
 date: 2026-05-10
-updated: 2026-05-10
+updated: 2026-11-29
 categories:
   - 协议与原理
 tags:
@@ -11,75 +11,106 @@ tags:
   - XMUX
   - Xray
 index_img: /images/posts/xhttp-reality.jpg
-excerpt: XHTTP 将代理流量伪装为普通 HTTP 请求，配合 Reality 和 XMUX 多路复用，构成当前代理技术的天花板组合。
+excerpt: 一条长时间不断的 Reality 隧道本身就是流量特征，XHTTP（前身 SplitHTTP）把代理数据装进普通 HTTP 请求，再靠 XMUX 复用、轮换底层连接。flow 必须留空，sing-box 官方内核不支持，客户端可以用 v2rayN 或新版 mihomo。
 mermaid: true
 ---
 
-> **摘要**: VLESS+Reality 已经是公认的优秀方案，但它仍然有一个潜在弱点——长时间保持的 TLS 隧道本身就是一种流量特征。XHTTP 将代理流量进一步伪装为标准 HTTP 请求，配合 XMUX 多路复用降低连接开销，构成当前代理技术栈的天花板组合。本文深入解析 XHTTP 的设计原理、与其他传输方式的核心区别、完整配置方案以及实际部署中的注意事项。
+## 前言
+
+VLESS + Reality 已经是公认的好方案，但它还有一个潜在的弱点：一条长时间保持的 TLS 隧道，本身就是一种流量特征。
+
+XHTTP 就是冲着这一点来的。它把代理流量进一步伪装成标准的 HTTP 请求，再用 XMUX 多路复用把连接开销压下来，和 VLESS、Reality 叠在一起，算是当前代理技术栈的天花板组合。打算从 VLESS + Reality 换过来的，可以重点看后面的配置和注意事项（flow 那一项最容易配错）。
 
 ## XHTTP 是什么
 
-XHTTP 是 [Xray-core](https://github.com/XTLS/Xray-core) 在 2024 年推出的一种全新传输方式（transport）。它的核心思路非常直接：**将代理流量封装为普通的 HTTP 请求体（PUT/POST body），而不是通过 WebSocket 升级或 gRPC 流来传输数据**。
+XHTTP 是 [Xray-core](https://github.com/XTLS/Xray-core) 在 2024 年推出的一种新传输方式（transport）。它的前身叫 SplitHTTP，2024 年中出现，后来做了真正的上下行分离，改名 XHTTP。
 
-要理解 XHTTP 的设计动机，首先需要知道现有传输方式在 GFW 视角下暴露了什么。
+思路很直接：把代理流量装进普通 HTTP 请求的请求体里传，不走 WebSocket 升级，也不用 gRPC 流。
 
-在 VLESS+Reality 的经典配置中，代理流量通过一条持久的 TLS 隧道传输。虽然 Reality 让这条隧道在 TLS 层面完美伪装成访问真实网站，但隧道本身的行为模式——长时间保持连接、双向持续传输数据——与普通用户浏览网页的行为模式存在差异。GFW 的流量分析系统可以通过统计连接持续时间、数据包大小分布、传输时序等特征来标记可疑连接。
+经典的 VLESS + Reality 配置里，代理流量走的是一条持久的 TLS 隧道。Reality 让这条隧道在 TLS 层面完美伪装成访问真实网站，但隧道本身的行为（连接一直不断、双向持续传数据）和普通人浏览网页不太一样。GFW 的流量分析系统可以统计连接持续时间、数据包大小分布、传输时序这些特征，把可疑连接标记出来。
 
-XHTTP 的解决方案是改变代理流量的传输形态。它不再使用持久隧道，而是将每一段代理数据包装成一个独立的 HTTP 请求。从网络层面看，这就是一系列标准的 HTTP PUT 或 POST 请求——与用户上传文件、提交表单、调用 API 的行为完全一致。每个请求都有明确的开始和结束，没有长连接特征。
+XHTTP 的办法是改变流量的形态：把每一段代理数据各自包装成一个独立的 HTTP 请求。
 
-XHTTP 支持三种工作模式，适应不同的网络环境：
+拆开 TLS 看，这就是一连串标准的 HTTP POST 请求，和用户上传文件、提交表单、调用 API 是一样的行为。packet-up 模式下，上行的每个请求都有明确的开始和结束。下行和底层连接还是会持续一段时间，见下面的三种模式和后面的 XMUX。
 
-- **packet-up**：上行数据通过多个短 HTTP 请求发送，下行通过一个长连接流式返回。这是最基本的模式，兼容性最好。
-- **stream-up**：上行数据也通过流式传输发送，双向都使用长连接。性能更好，但要求中间网络设备支持流式上传。
-- **stream-one**：上下行合并在同一个 HTTP 流中双向传输。性能最优，但对网络环境要求最高，需要完整的 HTTP/2 双向流支持。
+XHTTP 有三种工作模式，对应不同的网络环境。
 
-## 为什么比 WebSocket 和 gRPC 更好
+packet-up 是最基本的模式，兼容性最好：上行数据拆成多个短的 HTTP 请求发出去，下行通过一个长连接流式返回。
 
-这个问题需要从 GFW 的检测视角来回答。每种传输方式都有自己的协议层特征，而 GFW 正是通过这些特征来识别和标记代理流量的。
+stream-up 的上行也改成了流式传输，双向都是长连接。性能更好，但要求中间的网络设备支持流式上传。
+
+stream-one 把上下行合并到同一个 HTTP 流里双向传输。性能最好，对网络环境的要求也最高，需要完整的 HTTP/2 双向流支持。
+
+上行默认用 POST（新版可以用 `uplinkHTTPMethod` 改成 PUT 之类的其他方法），packet-up 和 stream-up 的下行用 GET，stream-one 则是一个 POST 包办上下行。
+
+## 和 WebSocket、gRPC 的区别
+
+每种传输方式都有自己的协议层特征，代理流量看起来像什么、容易被怎么识别，都和这些特征有关。
+
+注意，这些 HTTP 头部和帧结构都在 TLS 加密层里面。套了 TLS 或者 Reality 以后，GFW 直接读不到这些明文，它能利用的是这些协议带来的流量行为：连接时长、包大小、传输时序。头部特征真正暴露出来，是在 TLS 被解开的地方，比如走 CDN 时，CDN 能看到全部明文。
 
 ### WebSocket 的弱点
 
-WebSocket 传输需要一个从 HTTP 到 WebSocket 协议的升级过程。这个过程会在请求头中包含 `Upgrade: websocket` 和 `Connection: Upgrade` 这两个特殊字段。虽然 WebSocket 是一个合法的 Web 技术，但在实际互联网流量中，使用 WebSocket 的站点占比并不高。当 GFW 看到大量到同一个 IP 的 WebSocket 连接时，这本身就是一个值得关注的信号。
+WebSocket 要先从 HTTP 升级成 WebSocket 协议。升级请求的头里会带上 `Upgrade: websocket` 和 `Connection: Upgrade` 这两个特殊字段。
 
-更关键的是，WebSocket 升级完成后会建立一条持久的双向通信通道，其流量模式（大量小包、双向交替传输）与代理流量的行为高度吻合。GFW 可以通过协议升级头 + 流量行为模式的组合来精准标记 WebSocket 代理。
+WebSocket 本身是合法的 Web 技术，但在实际的互联网流量里，用 WebSocket 的站点占比并不高。大量连到同一个 IP 的 WebSocket 连接，本身就是一个可疑的信号。
+
+更麻烦的是升级完成以后的那条持久双向通道。大量小包、双向交替传输，这种流量模式和代理的行为高度吻合。套了 TLS 以后升级头虽然看不到，这个行为模式还在，照样可以拿来做统计分析。
 
 ### gRPC 的弱点
 
-gRPC 基于 HTTP/2，但它使用特定的 `content-type: application/grpc` 头部。这是一个非常明确的协议指纹——gRPC 主要用于微服务间通信和 API 调用，普通用户的浏览器几乎不会产生 gRPC 流量。当 GFW 在一个看似普通的 HTTPS 连接中检测到 gRPC 特征时，基本可以确定这不是正常的网页浏览行为。
+gRPC 跑在 HTTP/2 上，但它固定带一个 `content-type: application/grpc` 头部。
 
-此外，gRPC 的流式传输模式也有独特的帧结构（以 5 字节长度前缀开头的 gRPC 消息帧），这在流量分析中可以被用作额外的识别依据。
+这是很明确的协议指纹。gRPC 主要用在微服务之间的通信和 API 调用上，普通用户的浏览器几乎不会产生 gRPC 流量。谁能看到这个头部（比如中转的 CDN），基本就能确定这不是正常的网页浏览。
+
+另外，gRPC 的流式传输有自己的帧结构（每条消息前面有 5 字节的长度前缀），在流量分析里也可以拿来当额外的识别依据。
 
 ### XHTTP 的优势
 
-XHTTP 发出的请求就是标准的 HTTP PUT 或 POST 请求，使用 `application/octet-stream` 等通用的 content-type。没有协议升级头，没有特定的 content-type 指纹，没有特殊的帧结构。从 GFW 的视角看，这就是用户在上传文件或调用 RESTful API——互联网上最常见、最普通的 HTTP 行为。
+XHTTP 发出的就是标准的 HTTP 请求，没有协议升级头，也没有特殊的帧结构。packet-up 模式的上行请求不带特殊的 content-type，看起来就像用户在上传文件或者调用 RESTful API，这是互联网上最常见、最普通的 HTTP 行为。
+
+stream-up 和 stream-one 是例外。这两种模式的上行默认会带 `Content-Type: application/grpc`，故意伪装成 gRPC（这样流式上行才能穿过 Cloudflare，CF 面板里还要打开 gRPC 支持），不需要的话可以在客户端设 `noGRPCHeader` 关掉。
+
+下行这边，服务端的流式响应默认带 `Content-Type: text/event-stream`，让中间的反代和 CDN 当成 SSE 处理，不做缓冲（服务端设 `noSSEHeader` 可以关掉）。
+
+XHTTP 默认还会给每个请求和响应加一段随机长度的填充，让包长没那么规律。对应的参数是 `xPaddingBytes`，默认 100-1000 字节。
 
 | 特征维度 | WebSocket | gRPC | XHTTP |
 |---------|-----------|------|-------|
 | 协议升级头 | 有（Upgrade: websocket） | 无 | 无 |
-| 特殊 content-type | 无 | 有（application/grpc） | 无 |
-| 长连接特征 | 明显 | 明显 | 可选（packet-up 模式无长连接） |
+| 特殊 content-type | 无 | 有（application/grpc） | packet-up 无；stream-up/one 默认带 application/grpc |
+| 长连接特征 | 明显 | 明显 | 可选（packet-up 上行拆成短请求，下行仍是流式响应） |
 | 帧结构特征 | WebSocket 帧 | gRPC 帧 | 标准 HTTP body |
 | 在真实流量中的占比 | 低 | 极低 | 高 |
 | GFW 识别难度 | 中等 | 较易 | 困难 |
 
 ## XMUX：多路复用
 
-XHTTP 将代理流量拆分成多个独立的 HTTP 请求，这意味着每一段数据都需要建立连接、发送请求、等待响应。如果不做优化，这个过程的开销会很大——每次 HTTP 请求都需要经过 TCP 握手和 TLS 握手，延迟会显著增加。
+XHTTP 把代理流量拆成很多个独立的 HTTP 请求，每一段数据都要建连接、发请求、等响应。
 
-XMUX（eXtended Multiplexing）正是为了解决这个问题而设计的。它的核心功能是**在一个底层 HTTP/2 连接中同时传输多条代理流**。HTTP/2 原生支持多路复用——多个请求和响应可以在同一条 TCP 连接上并行传输而互不干扰。XMUX 利用了这个特性，让多个 XHTTP 请求共享同一条已经建立好的连接，避免了重复的握手开销。
+不做优化的话，开销会很大：每个 HTTP 请求都要走一遍 TCP 握手和 TLS 握手，延迟会明显上去。
 
-XMUX 提供了几个关键的配置参数来控制多路复用的行为：
+XMUX 就是来解决这个问题的。它的主要功能是在一条底层 HTTP/2 连接里同时传多条代理流，用 H3 时底层是 QUIC 连接。
 
-- **maxConcurrency**：单个底层连接上允许同时传输的最大流数。设置得太高可能导致连接拥塞，太低则无法充分利用连接复用的优势。
-- **maxConnections**：允许建立的最大底层连接数。多个连接可以分担负载，避免单点瓶颈。
-- **cMaxReuseTimes**：每条底层连接的最大复用次数。达到上限后关闭旧连接并建立新连接，防止长时间使用同一连接导致的特征积累。
-- **cMaxLifetimeMs**：每条底层连接的最大存活时间。超时后自动轮换连接，进一步降低被识别的风险。
+HTTP/2 原生支持多路复用，多个请求和响应可以在同一条 TCP 连接上并行传输，互不干扰。XMUX 利用了这一点，让多个 XHTTP 请求共用一条已经建好的连接，省掉了重复握手的开销。
 
-XMUX 的连接轮换机制特别值得注意。传统代理通常会维持一条长连接传输所有数据，而 XMUX 通过定期建立新连接并关闭旧连接，使代理流量的连接模式更接近真实用户行为——真实用户也会不断地打开新页面、建立新连接。
+`maxConcurrency` 是单条底层连接上最多同时传多少条代理流，到了这个数就开新连接。设得太高可能导致连接拥塞，太低又发挥不出连接复用的好处。
+
+`maxConnections` 是最多建多少条底层连接，多几条可以分担负载，避免单点瓶颈。它和 `maxConcurrency` 冲突，两个只能填一个。
+
+`cMaxReuseTimes` 是每条底层连接最多复用多少次。到了上限，这条连接就不再分配新的代理请求，等里面最后一个请求结束后断开，新的请求走新连接。这样可以防止一条连接用太久，特征越积越多。
+
+`cMaxLifetimeMs` 是每条底层连接的最长存活时间，超时后自动轮换，进一步降低被识别的风险。新版 Xray 里这一项已经换成了 `hMaxReusableSecs`，单位改成了秒：连接持续这么久以后，就不再分配新的 HTTP 请求。
+
+新版还多了两项。`hMaxRequestTimes` 是一条连接最多累计发多少个 HTTP 请求；`hKeepAlivePeriod` 是连接空闲时多久发一次保活包，官方建议保持 0。
+
+一项都不填的时候，Xray 会自己给一组默认值（这组默认值在不同版本里改过几次，以你所用版本的说明为准）。但只要填了其中任意一项，其他项就都没有默认值了，得自己一项项填上。
+
+传统代理一般维持一条长连接传所有数据，XMUX 的连接轮换则会定期建新连接、关旧连接，让代理流量的连接模式更接近真实用户：真实用户也是不停地打开新页面、建立新连接的。
 
 ## 完整协议栈：四层架构
 
-VLESS + XHTTP + Reality + XMUX 这个组合中，每一层解决一个特定的问题。以下是它们如何协同工作的：
+VLESS + XHTTP + Reality + XMUX 这个组合里，每一层解决一个特定的问题，叠在一起是这样的：
 
 ```mermaid
 graph TB
@@ -97,15 +128,19 @@ graph TB
     style E fill:#888,color:#fff
 ```
 
-**VLESS（协议层）**：负责用户身份认证（通过 UUID）和代理数据的基本传输。VLESS 本身不做加密——加密由下层的 Reality 负责。这种设计避免了 VMess 时代双重加密的性能浪费。
+VLESS 是协议层，负责用户身份认证（靠 UUID）和代理数据的基本传输。它本身不做加密，加密交给下层的 Reality，这样就避免了 VMess 时代双重加密的性能浪费。新版 VLESS 加了一个可选的 Encryption，这里的配置里 `decryption` 填的是 `none`，也就是没开。
 
-**XHTTP（传输层）**：将 VLESS 的代理数据封装为标准的 HTTP 请求。每一段数据变成一个 PUT 或 POST 请求的 body，从外部看就是普通的 HTTP 流量。
+XHTTP 是传输层，把 VLESS 的代理数据封装成标准的 HTTP 请求。每一段数据变成一个 POST 请求的 body，从外面看就是普通的 HTTP 流量。
 
-**XMUX（多路复用层）**：管理底层 HTTP/2 连接的复用。多条代理流共享一个底层连接，定期轮换连接以降低特征暴露风险。
+XMUX 是多路复用层，管理底层 HTTP/2 连接的复用。多条代理流共用一条底层连接，并且定期轮换连接，降低特征暴露的风险。
 
-**Reality（TLS 伪装层）**：提供 TLS 加密，并借用真实网站的证书进行伪装。GFW 看到的是使用真实证书、真实 TLS 指纹的标准 HTTPS 连接。
+Reality 是 TLS 伪装层，提供 TLS 加密，并借用真实网站的身份做伪装。GFW 看到的是一个带真实浏览器 TLS 指纹、指向真实网站的标准 HTTPS 连接。
 
-**最终效果**：从 GFW 的视角来看，这是一个使用 Chrome 浏览器通过 HTTPS 向某个知名网站发送一系列普通 HTTP 请求的行为。TLS 证书是真的，浏览器指纹是真的，HTTP 请求格式是标准的——没有任何一个环节存在可识别的代理特征。
+没通过认证的连接（比如主动探测）会被转到目标网站，拿到的是目标站的真证书；通过认证的客户端收到的，则是 Reality 用临时密钥签发的临时证书。Reality 的原理之前写过，这里不再重复，见[VLESS + Reality 深度解析](/posts/vless-reality-deep-dive/)。
+
+最后的效果：在 GFW 看来，这就是 Chrome 浏览器通过 HTTPS 向某个知名网站发了一串普通的 HTTP 请求。TLS 握手是标准的，浏览器指纹是真的，里面的 HTTP 请求它看不到明文，就算看到也是标准格式，协议层面挑不出明显的代理特征。
+
+一次完整连接的时序大概是这样：
 
 ```mermaid
 sequenceDiagram
@@ -132,7 +167,11 @@ sequenceDiagram
     Note over C,S: XMUX: 所有请求复用同一条 H2 连接
 ```
 
+图是简化过的示意，目标站写的 microsoft.com 也只是举例（实际部署不建议用它，见下面服务端配置后的说明）。证书那一步，通过认证的客户端实际收到的是 Reality 的临时证书。图里的 PUT、`/upload`、`/api` 也只是举例，实际上行默认用 POST，请求都发往配置里的 `path` 下面。
+
 ## 服务端配置示例（[Xray-core](https://github.com/XTLS/Xray-core) JSON，参考 [Xray 官方文档](https://xtls.github.io/)）
+
+服务端这里我们用 Xray-core，入站配置如下，UUID、私钥、shortId 和 path 换成自己的即可：
 
 ```json
 {
@@ -179,15 +218,23 @@ sequenceDiagram
 }
 ```
 
-**配置要点说明**：
+`network` 设成 `xhttp`，启用 XHTTP 传输。
 
-- `network` 设为 `xhttp`，启用 XHTTP 传输。
-- `mode` 设为 `auto`，让 Xray 根据网络环境自动选择最优的 XHTTP 工作模式（packet-up / stream-up / stream-one）。也可以手动指定。
-- `path` 是 HTTP 请求的路径前缀，客户端和服务端必须一致。建议使用不容易被猜到的随机路径。
-- `flow` 留空——XHTTP 传输不支持 xtls-rprx-vision（vision 仅支持 TCP 传输）。这是从 VLESS+Reality（TCP）迁移到 VLESS+XHTTP+Reality 时最容易犯的配置错误。
-- Reality 相关参数（`dest`、`privateKey`、`shortIds`）的配置原则与 VLESS+Reality 完全一致。
+`mode` 设成 `auto` 即可，Xray 会按配置自动选工作模式（packet-up / stream-up / stream-one）。服务端在 auto 下三种模式都接受；客户端用 REALITY 时，auto 会选 stream-one（配了 `downloadSettings` 的话选 stream-up）。也可以手动指定。
+
+`path` 是 HTTP 请求的路径前缀，客户端和服务端必须一致。建议用一个不容易被猜到的随机路径。
+
+`flow` 留空。XHTTP 传输不支持 xtls-rprx-vision，vision 只支持 TCP 传输（新版 Xray 里 TCP 传输改名叫 RAW 了）。开了 VLESS Encryption 的话另说，官方文档写的是 VLESS Encryption 没有底层传输限制。这里的配置没开 Encryption，flow 照样留空。
+
+从 VLESS + Reality（TCP）迁到 VLESS + XHTTP + Reality 时，最容易犯的就是 flow 没删这个错。
+
+Reality 相关的参数（`dest`、`privateKey`、`shortIds`）配置原则和 VLESS + Reality 完全一样（`dest` 在新版文档里叫 `target`，两个写法都认）。
+
+示例里的 `www.microsoft.com` 只是演示。新版 Xray 发现 `serverNames` 里有 microsoft（还有 apple、icloud，以及 .cn、.ru、.ir 结尾的域名），启动时会打印警告，说选它当目标会增加服务器 IP 被 GFW 封锁的可能。实际部署时换一个自己验证过的目标站，`dest`、`serverNames` 和客户端的 `servername` 一起改。目标站怎么挑，见[如何选择 SNI 伪装目标](/posts/sni-target-selection/)。
 
 ## 客户端配置示例（Clash/mihomo YAML）
+
+客户端以 mihomo 为例，`server` 填服务器 IP，`public-key` 填和服务端私钥配对的公钥，其余参数和服务端对上即可：
 
 ```yaml
 proxies:
@@ -209,18 +256,15 @@ proxies:
     client-fingerprint: chrome
 ```
 
-**注意事项**：
+客户端同样不要配 `flow: xtls-rprx-vision`，XHTTP 传输下这个选项用不了。`path` 必须和服务端完全一致。`servername` 要是服务端 `serverNames` 里的一个，服务端换了目标站，这里也得跟着换。`client-fingerprint` 推荐 `chrome`，和 Reality 的最佳实践一致。
 
-- 客户端不要配置 `flow: xtls-rprx-vision`，XHTTP 传输下该选项不可用。
-- `path` 必须与服务端保持完全一致。
-- `client-fingerprint` 推荐 `chrome`，与 Reality 的最佳实践一致。
-- 并非所有 Clash 分支都支持 XHTTP 传输，确认你使用的客户端版本支持此配置。
+Clash 的各个分支不一定都支持 XHTTP 传输，先确认你用的客户端版本支持这段配置。另外 mihomo 的 XMUX 写在 `xhttp-opts` 的 `reuse-settings` 里，而且和 Xray 不一样，它没有默认值，不填就不开连接复用。
 
 ## 与其他传输方式的对比
 
 | 对比维度 | TCP（裸） | WebSocket | gRPC | H2 (HTTP/2) | XHTTP |
 |---------|----------|-----------|------|-------------|-------|
-| 协议特征 | 无伪装 | 升级头暴露 | content-type 暴露 | 较少特征 | 无特殊特征 |
+| 协议特征 | 无伪装 | 升级头暴露 | content-type 暴露 | 较少特征 | 基本无（stream-up/one 默认带 gRPC 头） |
 | 多路复用 | 不支持 | 不支持 | 支持 | 支持 | 支持（XMUX） |
 | CDN 兼容性 | 不兼容 | 兼容 | 部分兼容 | 部分兼容 | 兼容 |
 | 抗流量分析 | 弱 | 中等 | 中等 | 较强 | 强 |
@@ -230,89 +274,79 @@ proxies:
 | flow(vision) 支持 | 支持 | 不支持 | 不支持 | 不支持 | 不支持 |
 | 推荐搭配 | Reality | CDN 中转 | CDN 中转 | Reality | Reality |
 
-**选择建议**：
+表里的 H2 是拿来对比的。新版 Xray 已经没有单独的 HTTP（H2）传输了，它作为 stream-one 模式并进了 XHTTP，配置里再写 `h2` 会直接报错（mihomo 这边还保留着 h2）。
 
-- **最高隐蔽性**需求：XHTTP + Reality + XMUX
-- **平衡性能与安全**：TCP + Reality + vision（经典方案，仍然非常可靠）
-- **需要 CDN 中转**：WebSocket（兼容性最好）或 XHTTP（隐蔽性更好）
-- **简单部署**：TCP + Reality
+怎么选：最看重隐蔽性，用 XHTTP + Reality + XMUX；想平衡性能和安全，用 TCP + Reality + vision（经典方案，仍然非常可靠）；需要 CDN 中转，用 WebSocket（兼容性最好）或者 XHTTP（隐蔽性更好）；只想部署简单，TCP + Reality 就够了。
 
 ## 性能考量
 
-XHTTP 的 HTTP 封装不可避免地引入了额外开销，但在实际使用中，这些开销是否值得关注取决于你的使用场景。
+XHTTP 的 HTTP 封装免不了带来额外开销。这些开销值不值得在意呢，要看你拿它干什么。
 
-**额外开销来源**：
+开销主要来自三个地方。
 
-1. HTTP 请求头和响应头的字节开销。每个 XHTTP 请求都需要附带标准的 HTTP 头部信息，这些数据不携带任何代理流量但占用带宽。
-2. 请求-响应模型的延迟开销。在 packet-up 模式下，每段数据都需要等待服务端的 HTTP 响应，增加了一个 RTT 的延迟。
-3. XMUX 的连接管理开销。连接轮换、流调度等逻辑需要消耗额外的 CPU 和内存。
+一是 HTTP 请求头和响应头的字节。每个 XHTTP 请求都要带上标准的 HTTP 头部，这些数据不装代理流量，但占带宽。
 
-**实际影响评估**：
+二是请求-响应模型带来的延迟。packet-up 模式下，每段数据都要等服务端的 HTTP 响应，多出一个 RTT。
 
-- 对于日常网页浏览、视频流媒体等场景，XHTTP 的额外开销几乎不可感知。现代网页本身就包含大量 HTTP 请求，额外几个字节的头部开销可以忽略不计。
-- 对于大文件下载或高带宽传输场景，stream-up 或 stream-one 模式可以显著降低开销，性能接近传统 TCP 传输。
-- 对于延迟敏感型应用（如在线游戏），packet-up 模式的额外 RTT 可能有一定影响。建议对延迟极度敏感的场景仍使用 TCP + Reality + vision。
+三是 XMUX 的连接管理。连接轮换、流调度这些逻辑要额外消耗一些 CPU 和内存。
 
-总的来说，XHTTP 用可接受的性能代价换取了显著更高的隐蔽性。在当前 GFW 检测能力持续提升的背景下，这个权衡对大多数用户来说是值得的。
+放到实际场景里看，日常浏览网页、看视频，XHTTP 的额外开销基本感觉不到。现代网页本身就有大量 HTTP 请求，多几个字节的头部可以忽略不计。
+
+大文件下载、跑大带宽的场景，换成 stream-up 或 stream-one 模式可以把开销压下来不少，性能接近传统的 TCP 传输。
+
+对延迟敏感的应用（比如网游），packet-up 多出来的那个 RTT 可能会有一定影响。对延迟极度敏感的场景，建议还是用 TCP + Reality + vision。
+
+所以 XHTTP 是拿一点可以接受的性能，换来高得多的隐蔽性。GFW 的检测能力还在持续提升，这个交换对大多数用户来说是值得的。
 
 ## 客户端支持情况
 
-XHTTP 作为 Xray-core 推出的传输方式，客户端支持仍在逐步扩展中。
+XHTTP 是 Xray-core 推出的传输方式，客户端支持还在慢慢铺开。
 
-**完整支持**：
+完整支持的是 [Xray-core](https://github.com/XTLS/Xray-core) 本身，它是 XHTTP 的参考实现。基于 Xray-core 的图形客户端（比如 v2rayN、v2rayA）一般也能通过自定义配置用上。
 
-- [Xray-core](https://github.com/XTLS/Xray-core) 原生支持，这是 XHTTP 的参考实现
-- 基于 Xray-core 的 GUI 客户端（如 v2rayN、v2rayA 等）通常可以通过自定义配置使用
+mihomo（Clash.Meta）新版本已经支持 XHTTP，XMUX 也有；旧版本不一定支持，用之前看一眼项目的更新日志吧。
 
-**部分支持**：
+还要留意 Reality 这一侧。[mihomo 文档](https://wiki.metacubex.one/config/proxies/tls/)写明，因为 Xray 刻意做了不兼容的改动，它不再考虑 Xray v26.7.11 及以后版本服务端的 Reality 兼容性。服务端跑的是新版 Xray、mihomo 客户端又连不上的话，先换 v2rayN 这类 Xray 内核的客户端试试（自建时的处理办法见[自建代理完整指南](/posts/self-hosting-guide/)）。
 
-- 部分 sing-box 版本已经实现了 XHTTP 的基本支持，但 XMUX 的实现进度可能落后于 Xray-core
-- mihomo（Clash.Meta）对 XHTTP 的支持取决于具体版本，建议关注项目更新日志
+sing-box 官方内核目前不支持 XHTTP，官方文档列出的 [V2Ray 传输层](https://sing-box.sagernet.org/configuration/shared/v2ray-transport/)只有 HTTP、WebSocket、QUIC、gRPC、HTTPUpgrade 五种。带 XHTTP 的是一些第三方分支，XMUX 的实现进度可能落后于 Xray-core。
 
-**暂不支持**：
+暂时用不了的有原版 Clash（已经停止维护）和部分较旧的移动端客户端。各平台具体用哪个客户端，可以看[2026 各平台代理客户端推荐清单](/posts/client-recommendations-2026/)。
 
-- 原版 Clash（已停止维护）
-- 部分较旧的移动端客户端
-
-使用 XHTTP 之前，务必确认你的客户端和内核版本是否支持。建议直接使用最新版 Xray-core 以获得最完整的功能支持。
+用 XHTTP 之前，一定先确认你的客户端和内核版本支不支持。想要最完整的功能，建议直接用最新版 Xray-core。
 
 ## 部署注意事项
 
-1. **flow 必须留空**：这是最常见的配置错误。XHTTP 传输不兼容 `xtls-rprx-vision`，如果你从 TCP + Reality 迁移过来，一定要删除 flow 配置。
-2. **path 保持一致**：服务端和客户端的 `path` 必须完全一致，包括大小写和前缀斜杠。
-3. **端口使用 443**：与标准 HTTPS 保持一致，避免使用非常规端口引起注意。
-4. **XMUX 参数调优**：初始配置使用默认值即可，后续根据实际使用情况调整 `maxConcurrency` 和 `cMaxLifetimeMs`。不建议将 `maxConcurrency` 设得过高。
-5. **mode 选择**：建议使用 `auto` 让 Xray 自动选择。如果你确定网络环境支持，可以手动指定 `stream-one` 以获得最佳性能。
-6. **监控连接质量**：XHTTP 的 HTTP 封装对网络质量有一定要求，如果发现频繁断连，尝试切换到 `packet-up` 模式或降低 XMUX 的并发参数。
+flow 必须留空，这是最常见的配置错误。
+
+XHTTP 传输不兼容 `xtls-rprx-vision`，从 TCP + Reality 迁过来的，一定要把 flow 配置删掉。
+
+`path` 两端必须完全一致，包括大小写和开头的斜杠。
+
+端口用 443，和标准 HTTPS 保持一致，别用非常规端口引人注意（新版 Xray 发现 Reality 入站监听非 443 端口，也会打印警告）。
+
+XMUX 参数一开始用默认值即可，之后再根据实际使用情况调 `maxConcurrency` 和 `cMaxLifetimeMs`（新版是 `hMaxReusableSecs`）。`maxConcurrency` 不建议设得太高。
+
+mode 建议用 `auto`，让 Xray 自己选。确定网络环境支持的话，可以手动指定 `stream-one` 拿最好的性能（用 REALITY 时，客户端的 auto 本来就会选它）。
+
+留意连接质量。XHTTP 的 HTTP 封装对网络质量有一定要求，如果频繁断连，可以试试切到 `packet-up` 模式，或者把 XMUX 的并发参数调低。
 
 ## 常见问题
 
-### Q: XHTTP 需要额外的 Web 服务器（如 Nginx）吗？
+XHTTP 需要额外装一个 Web 服务器（比如 Nginx）吗？不需要。Xray-core 内置了完整的 XHTTP 处理能力，不用在前面放 Nginx 或 Caddy。Reality 本身就充当了 TLS 终端，Xray 直接处理解密后的 HTTP 请求。
 
-不需要。Xray-core 内置了对 XHTTP 的完整处理能力，不需要前置 Nginx 或 Caddy。Reality 本身就充当了 TLS 终端，Xray 直接处理解密后的 HTTP 请求。
+XHTTP 和 H2（HTTP/2）传输有什么区别？H2 传输是借 HTTP/2 的流机制传代理数据，但它还是一条持久连接。XHTTP 是把数据封装成独立的 HTTP 请求，packet-up 模式下上行可以拆成很多个短请求。XHTTP 还支持 XMUX 连接轮换，H2 没有这个能力。另外前面说了，新版 Xray 已经把 H2 传输作为 stream-one 模式并进了 XHTTP。
 
-### Q: XHTTP 和 H2（HTTP/2）传输有什么区别？
+从 VLESS + Reality 迁到 VLESS + XHTTP + Reality 麻烦吗？迁移本身不麻烦，主要改三个地方：`network` 从 `tcp` 改成 `xhttp`，加上 `xhttpSettings` 配置，删掉 `flow` 配置。注意客户端也要同步改配置，并确认支持 XHTTP。
 
-H2 传输是利用 HTTP/2 的流机制来传输代理数据，但它仍然是一条持久连接。XHTTP 则是将数据封装为独立的 HTTP 请求，可以利用 packet-up 模式实现短连接特征。此外 XHTTP 支持 XMUX 连接轮换，H2 不具备这个能力。
+所有人都应该换成 XHTTP 吗？不一定。如果你现在用 VLESS + Reality + vision 跑得稳定，也没受到干扰，不用急着迁移。XHTTP 更适合这几种情况：所在地区对长连接有针对性的检测、需要走 CDN 中转、想把流量伪装做到极致。对大多数人来说，经典的 TCP + Reality + vision 在 2026 年仍然是足够可靠的选择。
 
-### Q: 从 VLESS+Reality 迁移到 VLESS+XHTTP+Reality 复杂吗？
+XHTTP 能配合 CDN 用吗？可以。XHTTP 封装的就是标准 HTTP 请求，理论上可以通过支持 HTTP/2 的 CDN 中转。遇到穿不过去的 CDN 或反代，官方建议 mode 选 packet-up，兼容性最强。但走 CDN 就用不了 Reality 了（CDN 需要用自己的 TLS 证书），安全性会降低一些。CDN 中转主要是 IP 被封以后的应急方案，不建议日常用。
 
-迁移本身不复杂，主要修改三个地方：将 `network` 从 `tcp` 改为 `xhttp`，添加 `xhttpSettings` 配置，删除 `flow` 配置。但需要注意的是，客户端也需要同步更新配置并确认支持 XHTTP。
-
-### Q: 是否所有用户都应该升级到 XHTTP？
-
-不一定。如果你当前使用 VLESS+Reality+vision 方案运行稳定且未受到干扰，不必急于迁移。XHTTP 更适合以下场景：所在地区对长连接有针对性检测、需要通过 CDN 中转流量、追求极致的流量伪装效果。对于大多数用户，经典的 TCP+Reality+vision 方案在 2026 年仍然是足够可靠的选择。
-
-### Q: XHTTP 能配合 CDN 使用吗？
-
-可以。XHTTP 封装的就是标准 HTTP 请求，理论上可以通过支持 HTTP/2 的 CDN 进行中转。但使用 CDN 时无法使用 Reality（CDN 需要自己的 TLS 证书），安全性会有所降低。CDN 中转主要用于 IP 被封后的应急方案，不建议作为日常方案。
-
-### Q: XMUX 的连接轮换会不会影响稳定性？
-
-正常情况下不会。XMUX 在轮换连接时会确保当前正在传输的数据流不受影响，新的数据流会被分配到新建的连接上。如果发现轮换过程中出现短暂断连，可以适当增大 `cMaxLifetimeMs` 参数来降低轮换频率。
+XMUX 的连接轮换会不会影响稳定性？正常情况下不会。XMUX 轮换连接时会保证正在传输的数据流不受影响，新的数据流分到新建的连接上。如果轮换过程中出现短暂断连，可以把 `cMaxLifetimeMs`（新版是 `hMaxReusableSecs`）适当调大，降低轮换频率。
 
 ## 参考链接
 
-- [Xray-core GitHub 仓库](https://github.com/XTLS/Xray-core) - XHTTP 和 XMUX 的参考实现
-- [Xray 官方文档](https://xtls.github.io/) - 完整的配置文档和参数说明
-- [REALITY 项目](https://github.com/XTLS/REALITY) - Reality 协议的设计文档和技术细节
+- [Xray-core GitHub 仓库](https://github.com/XTLS/Xray-core)：XHTTP 和 XMUX 的参考实现
+- [Xray 官方文档](https://xtls.github.io/)：完整的配置文档和参数说明
+- [XHTTP: Beyond REALITY](https://github.com/XTLS/Xray-core/discussions/4113)：XHTTP 的官方说明，三种模式和 XMUX 各参数的含义都在这里
+- [REALITY 项目](https://github.com/XTLS/REALITY)：Reality 协议的设计文档和技术细节

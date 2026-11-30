@@ -1,7 +1,7 @@
 ---
 title: Clash 规则集详解：rule-provider 是什么、怎么用
 date: 2026-05-10
-updated: 2026-10-19
+updated: 2026-11-29
 categories:
   - 规则与分流
 tags:
@@ -11,16 +11,14 @@ tags:
   - 配置
   - mihomo
 index_img: /images/posts/clash-rule-providers.jpg
-excerpt: rule-provider 允许从外部加载和自动更新规则列表。详解工作原理、配置方法和常用规则集推荐。
+excerpt: Loyalsoldier 规则集的 .txt 文件里装的其实是 YAML，rule-provider 要是把 format 写成 text，整个规则集就等于空的。behavior 也得和文件内容严格对应（domain、ipcidr 或 classical），否则内核没法正确解析。
 ---
-
-> **摘要**：rule-provider 是 Clash（mihomo）中管理分流规则的核心机制。它允许你从外部加载和自动更新规则列表，而不用在配置文件中手写成百上千条规则。本文详解 rule-provider 的工作原理、配置方法和常用规则集推荐。
 
 ## 为什么需要 rule-provider
 
-一个能用的代理配置，分流规则是核心。你需要告诉客户端：哪些流量走代理、哪些直连、哪些应该屏蔽。
+分流规则是一份代理配置里最要紧的部分。哪些流量走代理、哪些直连、哪些直接屏蔽，都靠它告诉客户端。
 
-如果不使用 rule-provider，你的配置文件里会写满这样的内容：
+不用 rule-provider 的话，配置文件里会写满这样的东西：
 
 ```yaml
 rules:
@@ -35,37 +33,33 @@ rules:
   # ... 还有几百条 IP 段
 ```
 
-这种做法有三个严重问题：
+这样写有三个很麻烦的问题。
 
-1. **配置文件膨胀**。一套完整的分流规则通常包含数千条记录——GFW 屏蔽的域名、国内直连的域名和 IP 段、广告域名、各种流媒体的域名。全部写在主配置文件中，文件大小动辄几百 KB，打开编辑都很困难。
+第一个是配置文件膨胀。一套完整的分流规则通常有几千条：GFW 屏蔽的域名、国内直连的域名和 IP 段、广告域名、各种流媒体的域名。全写进主配置，文件动辄几百 KB，打开编辑都很困难。
 
-2. **无法自动更新**。GFW 的屏蔽列表不是固定的，新的域名不断被封锁，旧的 IP 段可能被释放。广告域名的变化更加频繁。如果规则写死在配置文件里，你需要手动追踪这些变化并逐条更新，这在实际操作中几乎不可能做到。
+第二个是没法自动更新。GFW 的屏蔽列表一直在变，新的域名不断被封，旧的 IP 段也可能被释放，广告域名变得更快。规则写死在配置里，就得自己盯着这些变化逐条改，实际操作中几乎做不到。
 
-3. **维护成本极高**。当你想调整分流策略时——比如把 Netflix 从通用代理组移到专门的流媒体组——你需要在几千条规则中找到所有相关条目并逐一修改。
+第三个是维护成本太高。比如想把 Netflix 从通用代理组挪到单独的流媒体组，就得在几千条规则里把相关条目一条条找出来改掉。
 
-rule-provider 的思路和浏览器的广告拦截器完全一样：**你不用自己编写拦截规则，只需要订阅别人维护的规则列表。** 列表的维护者会持续更新内容，你的客户端定期拉取最新版本，始终保持规则的时效性。
+rule-provider 的思路和浏览器的广告拦截器完全一样：拦截规则不用自己写，订阅别人维护好的列表即可。维护者会一直更新列表，客户端定期拉最新版本，规则就始终是新的。
 
 ## rule-provider 的工作原理
 
-rule-provider 的运行逻辑分为三个阶段：
+整个过程分加载、更新、匹配三个阶段。
 
-**加载阶段**：Clash 启动时，读取配置文件中 `rule-providers` 段的定义。对于每个 provider，根据 `type` 字段决定加载方式——`http` 类型会从指定 URL 下载规则文件，`file` 类型会从本地路径读取文件。下载的文件会缓存到 `path` 指定的本地路径。
+先是加载。Clash 启动时，会读配置文件里 `rule-providers` 段的定义。每个 provider 按 `type` 字段决定怎么加载：`http` 类型从指定的 URL 下载规则文件，`file` 类型从本地路径读取。下载下来的文件会缓存到 `path` 指定的本地路径。
 
-**更新阶段**：对于 `http` 类型的 provider，Clash 会按照 `interval` 字段设定的时间间隔（单位为秒）重新下载规则文件。如果下载失败（比如网络不可用），Clash 会继续使用上一次成功下载的缓存文件，不会中断服务。
+然后是更新。`http` 类型的 provider，Clash 会按 `interval` 设定的间隔重新下载一次规则文件，单位是秒。如果下载失败，比如网络不通，Clash 会继续用上一次下载成功的缓存文件，不会中断服务。
 
-**匹配阶段**：当有流量进入时，Clash 按照 `rules` 段的顺序逐条匹配。遇到 `RULE-SET` 类型的规则时，Clash 会在对应的 rule-provider 加载的规则列表中查找匹配项。如果找到匹配，按照 `RULE-SET` 指定的策略组处理；如果没有匹配，继续检查下一条规则。
+最后是匹配。有流量进来时，Clash 按 `rules` 段的顺序逐条匹配。遇到 `RULE-SET` 类型的规则，就去对应 rule-provider 加载的规则列表里查。查到了，就按这条 `RULE-SET` 指定的策略组处理；查不到，继续看下一条规则。
 
-**规则文件格式**：rule-provider 支持三种格式：
-
-- **text**：纯文本格式，每行一条规则，最直观也最通用
-- **yaml**：YAML 格式，规则包裹在 `payload` 字段中
-- **mrs**：mihomo 专有的二进制格式，加载速度最快，但只有 mihomo 内核支持
+规则文件本身支持三种格式。text 是纯文本，每行一条规则，最直观也最通用；yaml 是 YAML 格式，规则包在 `payload` 字段里；mrs 是 mihomo 专有的二进制格式，加载速度最快，但只有 mihomo 内核支持。
 
 ## 配置方法
 
 ### 基本语法
 
-rule-provider 的配置分为两部分：先在 `rule-providers` 段定义规则集，再在 `rules` 段中引用它们。
+配置分两部分：先在 `rule-providers` 段定义规则集，再在 `rules` 段里引用它们。
 
 ```yaml
 rule-providers:
@@ -91,51 +85,31 @@ rules:
   - MATCH,Proxy
 ```
 
-
 ### 参数详解
 
-每个 rule-provider 包含以下参数：
+`type` 是加载方式。`http` 从远程 URL 下载规则文件，用公共维护的规则集就选它；`file` 从本地文件读取，适合自己写的规则，或者网络受限的环境。（mihomo 还支持 `inline`，把规则直接写在 provider 的 `payload` 里，这里不展开。）
 
-**type** -- 加载方式
+`behavior` 是规则行为类型，也是最容易搞混的一个参数。它决定规则文件的内容按什么方式解析，三种取值对应三种不同的文件格式要求。`domain` 是每行一个域名，不带前缀只匹配该域名本身，写成 `+.google.com` 才同时匹配它和所有子域名；`ipcidr` 是每行一个 IP CIDR 段；`classical` 是每行一条完整的规则语法（带规则类型前缀）。
 
-- `http`：从远程 URL 下载规则文件。适合使用公共维护的规则集。
-- `file`：从本地文件路径读取。适合自定义规则或网络受限环境。
+`url` 是规则文件的远程下载地址，只有 `type: http` 时才需要。建议用 CDN 加速地址（比如 jsdelivr），下载成功率高一些。
 
-**behavior** -- 规则行为类型
+`path` 是本地缓存路径，下载下来的规则文件就存在这里，路径相对于 Clash 的配置目录。`http` 类型的 path 在 mihomo 里可以不填，官方文档写的是不填时会用 url 的 MD5 当文件名（`file` 类型要靠它找到文件，还是得写）。不过还是建议自己写上，缓存文件放在哪一眼就能找到。不同 provider 的 path 不能重复哦。
 
-这是最容易混淆的参数，决定了规则文件内容的解析方式。三种取值对应三种不同的文件格式要求：
+`interval` 是自动更新的间隔，单位是秒。`86400` 就是每 24 小时更新一次，设为 `0` 则不自动更新。
 
-- `domain`：文件中每一行是一个域名。不带前缀只匹配该域名本身，写成 `+.google.com` 才同时匹配它和所有子域名。
-- `ipcidr`：文件中每一行是一个 IP CIDR 段。
-- `classical`：文件中每一行是完整的规则语法（包含规则类型前缀）。
+`format` 是文件格式。`text` 是纯文本，每行一条规则，最常用；`yaml` 的规则放在 `payload` 列表里；`mrs` 是 mihomo 的二进制格式，解析速度最快。
 
-**url** -- 远程下载地址
+不写 `format` 时，mihomo 默认按 `yaml` 解析。
 
-规则文件的 URL。仅在 `type: http` 时需要。建议使用 CDN 加速地址（如 jsdelivr）以提高下载成功率。
+**`format` 要按文件的实际内容填，不能看扩展名。**
 
-**path** -- 本地缓存路径
+Loyalsoldier 的 `.txt` 文件，内容其实是 YAML（`payload:` 加 `- '…'` 列表）。如果写成 `text`，mihomo 只会逐行去掉首尾空白、跳过注释，把 `payload:` 和 `- '91.108.4.0/22'` 这样的行原样当成规则。结果全部无效，整个规则集等于是空的（扩展名和内容对不上，确实很容易看走眼）。
 
-下载的规则文件在本地的存储路径。即使是 `http` 类型也需要指定，用于缓存下载的文件。路径相对于 Clash 的配置目录。
+### 三种 behavior 的写法
 
-**interval** -- 更新间隔
+三种 behavior 的区别，是新手最容易踩坑的地方。文件内容必须和声明的 behavior 严格对应，不然 Clash 没法正确解析。
 
-自动更新的时间间隔，单位为秒。`86400` 表示每 24 小时更新一次。设为 `0` 则不自动更新。
-
-**format** -- 文件格式
-
-- `text`：纯文本，每行一条规则，最常用。
-- `yaml`：YAML 格式，规则在 `payload` 列表中。
-- `mrs`：mihomo 的二进制格式，解析速度最快。
-
-不写 `format` 时，mihomo 默认按 `yaml` 解析。`format` 要按文件的实际内容填，不能看扩展名：Loyalsoldier 的 `.txt` 文件内容是 YAML（`payload:` 加 `- '…'` 列表），如果写成 `text`，mihomo 只会逐行去掉首尾空白、跳过注释，把 `payload:` 和 `- '91.108.4.0/22'` 这样的行原样当成规则，结果全部无效，整个规则集等于空的。
-
-### behavior 类型详细说明
-
-三种 behavior 的区别是新手最容易踩坑的地方。文件内容格式必须和 behavior 声明严格对应，否则 Clash 无法正确解析。
-
-**domain behavior**：
-
-文件内容只包含域名，不需要规则类型前缀：
+domain 的文件里只写域名，不用规则类型前缀：
 
 ```text
 +.google.com
@@ -144,24 +118,20 @@ rules:
 +.gstatic.com
 ```
 
-`+.google.com` 会匹配 `google.com` 本身以及 `mail.google.com`、`docs.google.com` 等所有子域名，效果相当于 DOMAIN-SUFFIX。如果只写 `google.com`，就只匹配 `google.com` 这一个域名，不含子域名。Loyalsoldier 的域名规则集里绝大多数条目都带 `+.` 前缀，就是这个原因。
+`+.google.com` 会匹配 `google.com` 本身，以及 `mail.google.com`、`docs.google.com` 等所有子域名，效果相当于 DOMAIN-SUFFIX。如果只写 `google.com`，就只匹配 `google.com` 这一个域名，不含子域名。Loyalsoldier 的域名规则集里绝大多数条目都带 `+.` 前缀，就是这个原因。
 
-在 `rules` 中引用时直接写 `RULE-SET,google,Proxy`，不需要再指定匹配类型。
+在 `rules` 里引用时，直接写 `RULE-SET,google,Proxy` 即可，不用再指定匹配类型。
 
-**ipcidr behavior**：
-
-文件内容只包含 IP CIDR 段：
+ipcidr 的文件里只写 IP CIDR 段：
 
 ```text
 91.108.4.0/22
 149.154.160.0/20
 ```
 
-引用方式与 domain 相同。当流量的目标 IP 落在这些 CIDR 范围内时，规则命中。
+引用方式和 domain 一样。流量的目标 IP 落在这些 CIDR 范围里，规则就命中。
 
-**classical behavior**：
-
-文件内容包含完整的规则语法，支持混合多种规则类型：
+classical 的文件里写的是完整的规则语法，可以混着放多种规则类型：
 
 ```text
 DOMAIN-SUFFIX,google.com
@@ -170,13 +140,13 @@ IP-CIDR,91.108.4.0/22,no-resolve
 DOMAIN,api.openai.com
 ```
 
-classical 是最灵活的 behavior，因为一个文件中可以同时包含域名规则、IP 规则、关键词规则等。代价是解析速度略慢于 domain 和 ipcidr，因为 Clash 需要逐行解析规则类型前缀。
+classical 是最灵活的，一个文件里能同时放域名规则、IP 规则、关键词规则等。代价是解析速度比 domain 和 ipcidr 略慢，因为 Clash 要逐行解析规则类型前缀。
 
-**选择建议**：如果规则文件只包含域名，用 `domain`；只包含 IP 段，用 `ipcidr`；包含混合类型，用 `classical`。公共规则集的文档通常会标明应该使用哪种 behavior。
+选哪个看文件内容就行：只有域名，用 `domain`；只有 IP 段，用 `ipcidr`；混着各种类型，用 `classical`。公共规则集的文档一般会写明该用哪种 behavior。
 
 ### 在规则中引用 rule-provider
 
-定义好 rule-provider 后，在 `rules` 段中通过 `RULE-SET` 关键字引用：
+定义好 rule-provider 之后，在 `rules` 段里用 `RULE-SET` 关键字引用：
 
 ```yaml
 rules:
@@ -198,19 +168,17 @@ rules:
   - MATCH,Proxy
 ```
 
-规则的匹配顺序至关重要：**Clash 从上到下逐条匹配，第一条命中的规则生效。** 因此：
+这里的顺序非常重要。Clash 从上到下逐条匹配，第一条命中的规则生效。
 
-- 把 REJECT（广告拦截）放在最前面，确保广告域名不会被后面的规则放行
-- 具体服务的规则放在通用规则前面，避免被更宽泛的规则覆盖
-- GEOIP 和 MATCH 放在最后作为兜底
+所以 REJECT（广告拦截）放在最前面，保证广告域名不会被后面的规则放行；具体服务的规则放在通用规则前面，免得被更宽泛的规则先截走；GEOIP 和 MATCH 放在最后兜底。
 
 ## 常用规则集推荐
 
+这里简单介绍三个，更细的对比之前单独写过，见[常用规则集推荐与对比](/posts/popular-rulesets/)。
+
 ### [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)
 
-目前最流行的 Clash 规则集项目，社区维护活跃，覆盖全面。
-
-**规则分类**：
+目前最流行的 Clash 规则集项目，社区维护活跃，覆盖也全面。规则按文件分类如下：
 
 | 文件名 | 内容 | behavior |
 |--------|------|----------|
@@ -226,40 +194,33 @@ rules:
 | `telegramcidr.txt` | Telegram IP 段 | ipcidr |
 | `lancidr.txt` | 局域网 IP 段 | ipcidr |
 
-**URL 基础路径**：`https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/`
+URL 的基础路径是 `https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/`，后面接文件名即可。
 
-**格式**：YAML。文件扩展名虽然是 `.txt`，内容却是 `payload:` 列表，所以 `format` 写 `yaml` 或干脆不写（[README](https://github.com/Loyalsoldier/clash-rules) 的示例就没写），不能写 `text`。
+格式是 YAML。文件扩展名虽然是 `.txt`，内容却是 `payload:` 列表，所以 `format` 写 `yaml`，或者干脆不写（[README](https://github.com/Loyalsoldier/clash-rules) 的示例就没写），就是不能写 `text`。
 
-**适合人群**：大多数用户。规则分类清晰，文件格式统一，文档完善。
+大多数用户用它就够了。规则分类清楚，文件格式统一，文档也完善。
 
 ### [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
 
 mihomo（Clash Meta）官方维护的规则数据集，提供 MRS 二进制格式。
 
-**特点**：
+MRS 格式的规则文件加载速度明显快于文本格式。规则数量较大、到了数万条的时候，MRS 的解析时间可以比 text 格式快数倍。
 
-- 提供 MRS 格式的规则文件，加载速度显著快于文本格式。在规则数量较大时（数万条），MRS 格式的解析时间可以比 text 格式快数倍。
-- 规则数据来源于 v2fly/domain-list-community 和 Loyalsoldier/geoip 等上游项目，覆盖全面。
-- 同时提供 GeoSite 和 GeoIP 数据，可以搭配 `GEOSITE` 和 `GEOIP` 规则使用。
+规则数据来自 v2fly/domain-list-community 和 Loyalsoldier/geoip 等上游项目，覆盖全面。它还同时提供 GeoSite 和 GeoIP 数据，可以搭配 `GEOSITE` 和 `GEOIP` 规则使用。
 
-**适合人群**：使用 mihomo 内核的用户。如果你的客户端是 Clash Verge Rev、Clash Nyanpasu 等基于 mihomo 的软件，优先考虑这个项目以获得最佳加载性能。
+客户端用的是 mihomo 内核的话（Clash Verge Rev、Clash Nyanpasu 这类），建议优先考虑这个项目，加载性能最好。
 
 ### [ACL4SSR](https://github.com/ACL4SSR/ACL4SSR)
 
-历史悠久的规则项目，最大的特点是提供了**预制的完整配置文件**，包括 rule-provider 定义和 rules 段，开箱即用。
+历史悠久的规则项目，最大的特点是提供预制的完整配置文件。rule-provider 定义和 rules 段都写好了，开箱即用。
 
-**特点**：
+它的规则分得非常细，对流媒体也有详细拆分，Netflix、Disney+、HBO、Amazon Prime Video、Spotify 等都有单独的规则文件。另外还提供适用于不同机场订阅转换服务的配置模板。社区讨论也活跃，遇到问题比较容易找到解决办法。
 
-- 规则分类非常细致，对流媒体服务有详细拆分：Netflix、Disney+、HBO、Amazon Prime Video、Spotify 等各有独立规则文件。
-- 提供适用于不同机场订阅转换服务的配置模板。
-- 社区讨论活跃，遇到问题容易找到解决方案。
-
-**适合人群**：需要对每个流媒体服务单独配置路由策略的用户。比如你想让 Netflix 走美国节点、Disney+ 走新加坡节点，ACL4SSR 的细粒度分类会很方便。
-
+需要给每个流媒体单独配路由的，可以用它。比如想让 Netflix 走美国节点、Disney+ 走新加坡节点，ACL4SSR 的细粒度分类就很方便。
 
 ## 完整配置示例
 
-以下是一套可以直接使用或在此基础上修改的完整配置。包含广告拦截、国内直连、常用海外服务分组、流媒体、AI 服务和 Telegram 的独立路由。
+下面是一套完整配置，可以直接用，也可以在它的基础上改。广告拦截、国内直连、常用海外服务分组都有，流媒体、AI 服务和 Telegram 也单独分了路由。
 
 ```yaml
 # ==================== 规则集定义 ====================
@@ -418,7 +379,9 @@ rules:
   - MATCH,Proxy
 ```
 
-上面的配置中，`ai-services` 使用了 `type: file`，你需要手动创建这个文件。示例内容如下（保存为 `./ruleset/ai-services.txt`）：
+Netflix 和 Disney+ 这两个没写 `format`，按默认的 yaml 解析，和 ACL4SSR 的 `.yaml` 文件正好对得上。
+
+`ai-services` 用的是 `type: file`，这个文件需要我们自己手动创建。内容可以参考下面这份，保存为 `./ruleset/ai-services.txt` 即可：
 
 ```text
 DOMAIN-SUFFIX,openai.com
@@ -437,15 +400,15 @@ DOMAIN-SUFFIX,copilot.microsoft.com
 DOMAIN-SUFFIX,perplexity.ai
 ```
 
-配置中引用了 `AI`、`Streaming`、`Telegram`、`Apple` 等策略组名称，你需要在 `proxy-groups` 段中定义这些组。这些组的具体节点配置取决于你的代理服务提供商。
+配置里还引用了 `AI`、`Streaming`、`Telegram`、`Apple` 这些策略组名，需要在 `proxy-groups` 段里自己定义。每个组具体放哪些节点，取决于你用的代理服务提供商。
 
 ## 自定义规则集
 
-公共规则集覆盖了绝大多数场景，但总有一些个性化需求需要自定义规则。
+公共规则集能覆盖绝大多数场景，但总有些个性化的需求，得自己写规则（更多写法见[如何自定义规则](/posts/custom-rules/)）。
 
 ### 创建自定义规则文件
 
-以公司内网域名直连为例，创建一个文本文件 `company.txt`：
+以公司内网域名直连为例，新建一个纯文本的 `company.txt`：
 
 ```text
 internal.mycompany.com
@@ -455,9 +418,11 @@ wiki.mycompany.com
 vpn.mycompany.com
 ```
 
+这几行都没加 `+.`，所以只匹配这几个域名本身。想把子域名也一起匹配上，写成 `+.mycompany.com` 这样即可。
+
 ### 在配置中引用
 
-如果是本地文件：
+本地文件这样写：
 
 ```yaml
 rule-providers:
@@ -472,7 +437,7 @@ rules:
   # ... 其他规则
 ```
 
-如果你把文件托管到 GitHub 或自己的服务器：
+如果把文件托管到 GitHub 或者自己的服务器上，就换成 `http` 类型：
 
 ```yaml
 rule-providers:
@@ -485,73 +450,58 @@ rule-providers:
     format: text
 ```
 
-### 实际应用场景
+### 用法举例
 
-**游戏加速**：某些游戏的服务器 IP 需要走特定节点以获得最低延迟。创建一个 `gaming.txt`，使用 ipcidr behavior，将游戏服务器 IP 段路由到延迟最低的节点组。
+比如游戏加速。有些游戏的服务器 IP 需要走特定节点，才能拿到最低的延迟。可以建一个 `gaming.txt`，behavior 用 ipcidr，把游戏服务器的 IP 段路由到延迟最低的节点组。
 
-**开发工具**：GitHub、npm、Docker Hub 等开发相关服务的域名，集中到一个规则文件中，路由到稳定性最好的节点。
+再比如开发工具。GitHub、npm、Docker Hub 这些开发相关服务的域名，可以集中放进一个规则文件，路由到稳定性最好的节点。
 
-**内容过滤**：除了使用公共的广告拦截规则，你可以创建自己的屏蔽列表，把不想看到的域名加入其中，使用 REJECT 策略。
+还有内容过滤。除了用公共的广告拦截规则，也可以自己建一个屏蔽列表，把不想看到的域名加进去，策略用 REJECT。
 
 ## 常见问题
 
-### Q: rule-provider 下载失败怎么办？
+rule-provider 下载失败怎么办？这是最常见的“先有鸡还是先有蛋”问题：下载规则文件需要代理，但规则文件还没下载完，代理又没法正常工作。
 
-这是最常见的"先有鸡还是先有蛋"问题：你需要代理才能下载规则文件，但规则文件还没下载完成时代理无法正常工作。
+可以换成 CDN 或加速地址，不用去连 GitHub raw 域名。jsdelivr（`cdn.jsdelivr.net`）是 CDN，但各个子域在不同地区、不同时期的可达性时好时坏，`cdn.jsdelivr.net` 不行的话，可以换 `fastly.jsdelivr.net`、`testingcf.jsdelivr.net` 试试。
 
-**解决方法**：
+ghproxy（`ghproxy.com`）这类是公共的 GitHub 加速代理，域名变动频繁，用前先确认能不能访问（`ghproxy.com` 写这篇时会跳转到 `ghfast.top`）。
 
-1. **使用 CDN 地址**：jsdelivr（`cdn.jsdelivr.net`）、ghproxy（`ghproxy.com`）等 CDN 在国内通常可以直接访问，避免直接访问 GitHub raw 域名。
-2. **手动下载**：先通过其他方式（比如已经能翻墙的手机）下载规则文件，放到 `path` 指定的本地路径，并将 `type` 改为 `file`。
-3. **初始启动配置**：第一次使用时，先用一个精简的配置（不包含 rule-provider，只有几条基本规则）连上代理，然后再切换到包含 rule-provider 的完整配置。
-4. **机场提供的配置**：很多机场的订阅链接已经内置了 rule-provider 配置，且使用可达的 CDN 地址，直接导入即可。
+也可以手动下载。先通过别的方式（比如已经能翻墙的手机）把规则文件下下来，放到 `path` 指定的本地路径，再把 `type` 改成 `file`。
 
-### Q: 规则集多久更新一次合适？
+还可以先用精简配置启动。第一次用的时候，先拿一个精简的配置（不含 rule-provider，只有几条基本规则）连上代理，再切换到带 rule-provider 的完整配置。
 
-取决于规则集的类型：
+另外，很多机场的订阅链接已经内置了 rule-provider 配置，用的也是能访问到的 CDN 地址，直接导入即可。
 
-- **广告拦截规则**（reject）：建议 12 小时（`43200` 秒）。广告域名变化较快，更频繁的更新可以保持更好的拦截效果。
-- **常规分流规则**（direct、proxy、gfw 等）：24 小时（`86400` 秒）足够。这类规则的变化频率较低。
-- **IP 段规则**（cncidr、telegramcidr 等）：24-72 小时都可以。IP 段的分配变化很慢。
-- **自定义规则**（本地文件）：设为 `0` 即可，由你手动维护。
+mihomo 的 rule-provider 还支持 `proxy` 字段，用来指定下载和更新经过哪个代理。
 
-不建议将 interval 设得过小（比如每小时更新一次）。频繁下载不仅浪费带宽，还可能触发 CDN 的速率限制，导致下载失败。
+规则集多久更新一次合适？看规则集的类型。广告拦截规则（reject）建议 12 小时（`43200` 秒），广告域名变得快，更新勤一点拦截效果更好。常规分流规则（direct、proxy、gfw 等）24 小时（`86400` 秒）足够，这类规则变化频率比较低。IP 段规则（cncidr、telegramcidr 等）24-72 小时都可以，IP 段的分配变化很慢。自定义规则（本地文件）设为 `0` 即可，由自己手动维护。
 
-### Q: domain 和 classical behavior 选哪个？
+interval 也别设得太小，像每小时更新一次这种就不建议。频繁下载不光浪费带宽，还可能触发 CDN 的速率限制，反而下载失败。
 
-**优先用 domain 或 ipcidr**，原因是：
+domain 和 classical behavior 选哪个？优先用 domain 或 ipcidr，原因有三个。
 
-1. **解析速度更快**：domain 和 ipcidr behavior 的规则文件格式简单，Clash 可以将它们高效地加载到内存中的哈希表或前缀树结构中，查询复杂度接近 O(1)。而 classical behavior 包含多种规则类型，需要逐条线性匹配，效率较低。
-2. **文件更小**：domain 文件每行只有一个域名，不需要 `DOMAIN-SUFFIX,` 前缀，文件体积更小，下载更快。
-3. **不容易出错**：格式简单意味着手动编辑时不容易写错。
+一是解析速度更快。domain 和 ipcidr 的规则文件格式简单，Clash 可以把它们高效地加载进内存里的哈希表或前缀树，查询复杂度接近 O(1)。classical 包含多种规则类型，只能逐条线性匹配，效率低一些。
 
-**必须用 classical 的场景**：规则文件中混合了不同类型的规则（域名 + IP + 关键字），或者规则来源只提供 classical 格式。ACL4SSR 项目的部分规则文件就是 classical 格式。
+二是文件更小。domain 文件每行只有一个域名，不需要 `DOMAIN-SUFFIX,` 前缀，文件体积小，下载也快。
 
-### Q: 规则集之间冲突了怎么办？
+三是不容易出错。格式简单，手动编辑的时候就不容易写错。
 
-规则冲突的本质是：同一个域名或 IP 出现在多个 rule-provider 的规则列表中，而这些 rule-provider 对应不同的策略组。
+必须用 classical 的情况是：规则文件里混着不同类型的规则（域名 + IP + 关键字），或者规则来源只提供 classical 格式。ACL4SSR 项目的部分规则文件就是 classical 格式。
 
-Clash 的处理方式是 **先匹配先生效**（first match wins）。`rules` 段中排在前面的 `RULE-SET` 优先级更高。
+规则集之间冲突了怎么办？所谓冲突，就是同一个域名或 IP 出现在好几个 rule-provider 的规则列表里，而这些 rule-provider 对应的是不同的策略组。
 
-**典型冲突场景和解决方法**：
+Clash 的处理方式是先匹配先生效（first match wins），`rules` 段里排在前面的 `RULE-SET` 优先级更高。
 
-- `youtube.com` 同时出现在 `google.txt` 和 `proxy.txt` 中。如果你在 `rules` 里先写了 `RULE-SET,google,Proxy`，再写 `RULE-SET,proxy-domain,Proxy`，YouTube 会命中 Google 的规则。两者策略相同时没有实际影响；如果策略不同，调整 `rules` 中的顺序即可。
-- Netflix 域名同时出现在 `netflix` 规则集和通用 `proxy-domain` 规则集中。把 `RULE-SET,netflix,Streaming` 放在 `RULE-SET,proxy-domain,Proxy` 前面，Netflix 就会走 Streaming 组而非通用 Proxy 组。
+比如 `youtube.com` 同时出现在 `google.txt` 和 `proxy.txt` 里。如果 `rules` 里先写了 `RULE-SET,google,Proxy`，再写 `RULE-SET,proxy-domain,Proxy`，YouTube 会命中 Google 的规则。两者策略相同时没有实际影响；策略不同的话，调整 `rules` 里的顺序即可。
 
-**排查方法**：在 Clash 的日志或连接面板中查看特定域名命中了哪条规则。[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) 的"连接"页面会显示每个连接匹配的规则名称和策略组，方便排查冲突。更多配置细节可以参考 [Clash Wiki](https://wiki.metacubex.one/)。
+再比如 Netflix 的域名同时出现在 `netflix` 规则集和通用的 `proxy-domain` 规则集里。把 `RULE-SET,netflix,Streaming` 放到 `RULE-SET,proxy-domain,Proxy` 前面，Netflix 就会走 Streaming 组，不走通用的 Proxy 组。
 
-### Q: 使用 MRS 格式有什么注意事项？
+排查的时候，在 Clash 的日志或连接面板里看看某个域名命中了哪条规则即可。[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) 的“连接”页面会显示每个连接匹配的规则名称和策略组，查冲突很方便。直接跑内核的，用 Web 面板的连接页也能看到，见[mihomo 的 Web 控制面板](/posts/clash-dashboard/)。更多配置细节可以参考 [mihomo 官方文档](https://wiki.metacubex.one/)。
 
-MRS（Meta Rule Set）是 mihomo 引入的二进制规则格式，加载速度最快，但有以下限制：
+使用 MRS 格式要注意什么呢？MRS（Meta Rule Set）是 mihomo 引入的二进制规则格式，加载速度最快，但有几个限制：只有 mihomo 内核支持，原版 Clash Premium 和其他内核都用不了；没法直接用文本编辑器查看或编辑文件内容；需要用 mihomo 提供的工具（`mihomo convert-ruleset`）把文本规则编译成 MRS 格式。另外官方文档写明，MRS 目前只支持 `domain` 和 `ipcidr` 两种 behavior，classical 的规则集转不了。
 
-- 只有 mihomo 内核支持，原版 Clash Premium 和其他内核无法使用。
-- 无法直接用文本编辑器查看或编辑文件内容。
-- 需要使用 mihomo 提供的工具将文本规则编译为 MRS 格式。
+如果客户端基于 mihomo 内核（Clash Verge Rev、Clash Nyanpasu 等），而且规则集比较多、总条目到了数万条这个级别，换成 MRS 格式可以明显缩短启动时加载规则的时间。规则条目不多的话，text 格式已经够快，差异可以忽略。
 
-如果你使用的客户端基于 mihomo 内核（Clash Verge Rev、Clash Nyanpasu 等），且规则集数量较多、总条目数达到数万条级别，切换到 MRS 格式可以显著减少启动时的规则加载时间。对于规则条目较少的情况，text 格式已经足够快，差异可以忽略。
+能同时用 GEOSITE/GEOIP 和 rule-provider 吗？可以，两者并不冲突。`GEOSITE` 和 `GEOIP` 是 Clash 内置的规则类型，用预编译的数据库来匹配；`RULE-SET` 则引用外部的 rule-provider 文件（这两个数据库之前单独写过，见[GeoIP / GeoSite 数据库](/posts/geoip-geosite/)）。
 
-### Q: 能同时使用 GEOSITE/GEOIP 和 rule-provider 吗？
-
-可以，两者并不冲突。`GEOSITE` 和 `GEOIP` 是 Clash 内置的规则类型，使用预编译的数据库进行匹配；`RULE-SET` 则引用外部的 rule-provider 文件。
-
-实际配置中，常见的搭配方式是：用 rule-provider 处理需要精细控制的服务（Netflix、Telegram、AI 等），用 `GEOIP,CN,DIRECT` 作为中国 IP 的兜底规则。两者各司其职，互相补充。
+实际配置里常见的搭配是：需要精细控制的服务（Netflix、Telegram、AI 等）交给 rule-provider，再用 `GEOIP,CN,DIRECT` 作为中国 IP 的兜底规则，两者互相补充。

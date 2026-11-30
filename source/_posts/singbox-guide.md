@@ -1,7 +1,7 @@
 ---
 title: Sing-box 使用指南
 date: 2026-05-10
-updated: 2026-05-10
+updated: 2026-11-29
 categories:
   - 代理软件
 tags:
@@ -10,37 +10,32 @@ tags:
   - 配置
   - JSON
 index_img: /images/posts/singbox-guide.png
-excerpt: Sing-box 是新一代代理平台，支持几乎所有协议。本文介绍其配置格式、使用方法和与 Clash 的主要区别。
+excerpt: sing-box 用 JSON 配置，分 inbound、outbound、route 三层，Clash 订阅不能直接导入，字段名也换了（name 叫 tag，port 叫 server_port）。新手先用 Clash Verge Rev 跑 mihomo（教程多，机场支持好），想深度自定义再换 sing-box。
 ---
 
-> **摘要**：sing-box 是由 SagerNet 开发者从零构建的新一代代理平台，采用 JSON 配置格式，支持几乎所有主流代理协议。它既是一个内核，也在逐步发展自己的客户端生态。本文介绍 sing-box 的核心概念、配置结构、使用方法，以及它与 Clash 生态的对比。
+## 前言
 
----
+[sing-box](https://github.com/SagerNet/sing-box) 是 SagerNet 的开发者从零写的一个通用代理平台，配置文件用 JSON，主流代理协议基本都支持。它既是一个内核，也在慢慢做自己的客户端生态。
+
+它和 Clash 系最直观的区别就是配置格式，订阅也不能直接通用。所以从 Clash 换过来的话，得先把它的配置结构弄明白，不然拿到一份配置都不知道从哪看起。
 
 ## sing-box 是什么
 
-[sing-box](https://github.com/SagerNet/sing-box) 是一个通用的代理平台。注意这个用词——它不叫"代理工具"或"代理内核"，而是**平台**。这反映了它的设计野心：做一个统一的、可以支撑各种使用场景的代理基础设施。
+项目给自己的定位是“通用代理平台”。注意这里用的词是“平台”，范围比“代理工具”“代理内核”都大，它想做的是一套统一的、能撑起各种使用场景的代理基础设施。
 
-sing-box 的核心特点：
+它完全是从头用 Go 写的，没有分叉任何现有项目。协议支持很全面，Shadowsocks、VMess、VLESS、Trojan、Hysteria、Hysteria 2、TUIC、WireGuard、Tor 都支持，主流协议几乎全覆盖了。
 
-- **从零开发**：不是任何现有项目的分叉，完全从头用 Go 语言编写
-- **协议全面**：支持 Shadowsocks、VMess、VLESS、Trojan、Hysteria、Hysteria 2、TUIC、WireGuard、Tor 等几乎所有主流协议
-- **JSON 配置**：使用 JSON 格式编写配置文件（而非 Clash 生态的 YAML）
-- **跨平台**：覆盖 Windows、macOS、Linux、iOS（SFI）、Android（SFA）
-- **模块化架构**：入站（inbound）、出站（outbound）、路由（route）三层结构清晰分离
+平台覆盖 Windows、macOS、Linux、iOS 和 Android，iOS、Android 上的官方客户端分别叫 SFI、SFA。
+
+架构是模块化的，入站（inbound）、出站（outbound）、路由（route）三层分得很清楚。
 
 项目地址：[https://github.com/SagerNet/sing-box](https://github.com/SagerNet/sing-box)
+
 官方文档：[https://sing-box.sagernet.org/](https://sing-box.sagernet.org/)
 
----
+## 配置格式：JSON 和 YAML
 
-## 配置格式：JSON vs YAML
-
-sing-box 和 Clash 生态最直观的区别就是配置格式。Clash 系使用 YAML，sing-box 使用 JSON。
-
-### 格式差异示例
-
-Clash（YAML）的写法：
+Clash 系用 YAML，sing-box 用 JSON。同一个 VLESS 节点，在 Clash 里是这么写的：
 
 ```yaml
 proxies:
@@ -51,7 +46,7 @@ proxies:
     uuid: xxx-xxx
 ```
 
-sing-box（JSON）的写法：
+换成 sing-box 的 JSON 是这样，注意字段名也变了，`name` 变成了 `tag`，`port` 变成了 `server_port`：
 
 ```json
 {
@@ -67,22 +62,15 @@ sing-box（JSON）的写法：
 }
 ```
 
-JSON 格式的优势是结构严谨、解析无歧义，适合程序生成和处理。缺点是对人类来说可读性不如 YAML，而且不支持注释（虽然 sing-box 的解析器实际上允许注释，但这不是 JSON 标准的一部分）。
+JSON 结构严谨，解析起来没有歧义，很适合程序生成和处理。缺点是人读起来不如 YAML 舒服，而且标准 JSON 不支持注释（sing-box 的解析器其实允许写注释，只是这不属于 JSON 标准）。
 
----
+## 配置结构
 
-## 配置结构详解
-
-一个完整的 sing-box 配置文件由几个核心模块组成。理解这个结构是使用 sing-box 的基础。
+一份完整的 sing-box 配置由几个核心模块组成，用 sing-box 得先把这个结构弄懂。
 
 ### Inbound（入站）
 
-入站定义了 sing-box 如何接收需要代理的流量。常见的入站类型包括：
-
-- **tun**：创建虚拟网卡，接管系统所有流量（等同于 Clash 的 TUN 模式）
-- **mixed**：同时监听 HTTP 和 SOCKS5 代理（等同于 Clash 的混合端口）
-- **http**：纯 HTTP 代理入站
-- **socks**：纯 SOCKS5 代理入站
+入站管的是 sing-box 从哪里接收要代理的流量。常见的有这几种：`tun` 会创建一块虚拟网卡，接管系统的所有流量（相当于 Clash 的 TUN 模式）；`mixed` 同时监听 HTTP 和 SOCKS5（相当于 Clash 的混合端口）；`http` 和 `socks` 就是单纯的 HTTP 代理、SOCKS5 代理入站。
 
 ```json
 {
@@ -104,16 +92,15 @@ JSON 格式的优势是结构严谨、解析无歧义，适合程序生成和处
 }
 ```
 
+例子里的 mixed 入站监听在 `127.0.0.1`，只有本机能连。想共享给局域网里的手机、电视，把 `listen` 改成 `0.0.0.0` 即可，防火墙怎么放行见[局域网共享代理](/posts/lan-proxy-sharing/)。
+
+TUN 里的 `stack` 在现在的稳定版里照常能用（截至 2026 年 11 月底，稳定版是 1.14.6）。还在测试阶段的 1.15.0 把它标成了弃用，计划在 1.17.0 移除。TUN 的细节之前单独写过，见 [Sing-box TUN 和 Clash Verge TUN 的对比](/posts/singbox-vs-clash-tun/)。
+
 ### Outbound（出站）
 
-出站定义了流量要往哪里发。每个出站对应一个代理节点或特殊处理方式：
+出站管的是流量往哪里发，每个出站对应一个代理节点，或者一种特殊的处理方式。
 
-- **direct**：直连，不走代理
-- **block**：丢弃流量
-- **dns**：DNS 查询专用
-- 各种代理协议（vless、vmess、trojan、shadowsocks、hysteria2 等）
-- **selector**：手动选择组（类似 Clash 的 select 策略组）
-- **urltest**：自动选择延迟最低的节点（类似 Clash 的 url-test）
+`direct` 是直连，不走代理；`block` 直接丢弃流量；`dns` 专门处理 DNS 查询。然后是 vless、vmess、trojan、shadowsocks、hysteria2 这些代理协议。另外还有两种组：`selector` 是手动选择组，类似 Clash 的 select 策略组；`urltest` 会自动选延迟最低的节点，类似 Clash 的 url-test。
 
 ```json
 {
@@ -149,9 +136,13 @@ JSON 格式的优势是结构严谨、解析无歧义，适合程序生成和处
 }
 ```
 
+例子里 `proxy` 是手动选择组，默认选中 `auto`；`auto` 每 5 分钟测一次 `node-hk` 和 `node-jp`，用延迟最低的那个。例子只写出了 `node-hk`，`node-jp` 要自己补上，不然启动时会报找不到这个出站。
+
+注意 `block` 和 `dns` 这两种特殊出站是老写法，1.11.0 起弃用，1.13.0 已经移除。新版本要改成在路由规则里用 `reject`、`hijack-dns` 这类规则动作（rule action），具体怎么改看[官方迁移文档](https://sing-box.sagernet.org/migration/)。
+
 ### Route（路由）
 
-路由模块决定了哪些流量走哪个出站——这就是分流规则。sing-box 的路由规则采用"从上到下匹配，命中即停止"的逻辑：
+路由决定哪些流量走哪个出站，也就是分流规则。sing-box 的规则从上往下匹配，命中一条就停：
 
 ```json
 {
@@ -175,11 +166,13 @@ JSON 格式的优势是结构严谨、解析无歧义，适合程序生成和处
 }
 ```
 
-`final` 字段指定了没有匹配到任何规则时的默认出站——通常设为你的代理策略组。
+`final` 指定的是一条规则都没匹配上时用哪个出站，一般设成你的代理策略组即可。
+
+例子里的 `geosite`、`geoip` 只有老版本能用。它们 1.8.0 起弃用，1.12.0 已经移除，新版本要换成下面的 rule set。sing-box 和 Clash 在规则写法上的区别，见 [Sing-box 的路由规则与 Clash 规则的区别](/posts/singbox-vs-clash-rules/)。
 
 ### Rule Set（规则集）
 
-sing-box 1.8 版本引入了 rule set 来替代传统的 GeoIP/GeoSite 数据库。rule set 可以从远程 URL 加载，支持更灵活的规则管理：
+rule set 是 sing-box 1.8 版本引入的，用来替代传统的 GeoIP/GeoSite 数据库。它可以从远程 URL 加载，规则管理起来更灵活：
 
 ```json
 {
@@ -202,11 +195,9 @@ sing-box 1.8 版本引入了 rule set 来替代传统的 GeoIP/GeoSite 数据库
 }
 ```
 
----
-
 ## DNS 配置
 
-sing-box 的 DNS 配置是一个独立的模块，功能很强大。它支持多种 DNS 协议和分流策略：
+sing-box 的 DNS 是一个独立的模块，功能很强大，支持多种 DNS 协议和分流策略：
 
 ```json
 {
@@ -234,51 +225,55 @@ sing-box 的 DNS 配置是一个独立的模块，功能很强大。它支持多
 }
 ```
 
-这个配置实现了一个常见的 DNS 分流策略：国内域名用阿里 DNS 解析（走直连），其他域名用 Google DNS 解析（走代理）。这样既保证了国内网站的解析速度，又避免了海外域名被 DNS 污染。
+这段配置做的是一个常见的 DNS 分流：国内域名交给阿里 DNS，走直连解析；其他域名交给 Google DNS，走代理解析。这样国内网站解析得快，海外域名也能避开 DNS 污染。
 
----
+不过这段也是旧格式。DNS 服务器写成 `address` 加一个地址的写法，1.12.0 起弃用，1.14.0 已经移除，新写法用 `type` 和 `server` 两个字段；规则里的 `geosite` 同样要换成 rule set。想在现在的稳定版上跑，得先按迁移文档改一遍。
 
-## 如何配合订阅使用
+## 配合订阅使用
 
-sing-box 的配置是纯 JSON，不像 Clash 那样有统一的订阅格式标准。实际使用中有几种方式：
+sing-box 的配置是纯 JSON，没有 Clash 那样统一的订阅格式标准。实际用起来有三种办法。
 
-### 方式一：sing-box 格式订阅
+### sing-box 格式订阅
 
-部分机场已经开始提供 sing-box 原生格式的订阅链接。这种订阅下载下来就是一个完整的 sing-box JSON 配置文件，直接使用即可。这是最省事的方式。
+部分机场已经开始提供 sing-box 原生格式的订阅链接。这种订阅下载下来就是一份完整的 sing-box JSON 配置，直接用即可，最省事。
 
-### 方式二：通过订阅转换
+### 订阅转换
 
-如果你的机场只提供 Clash 格式订阅，可以使用订阅转换工具（如 subconverter）将 Clash 格式转换为 sing-box 格式。不过转换可能不够完美，复杂的规则可能需要手动调整。
+机场只给 Clash 格式订阅的话，可以用 subconverter 这类订阅转换工具把它转成 sing-box 格式。不过转换不一定完美，复杂的规则可能还得手动调。转换工具怎么用，见[订阅转换与管理](/posts/subscription-management/)。
 
-### 方式三：手动编写配置
+### 手写配置
 
-对于有技术能力的用户，可以手动编写 sing-box 配置文件。这种方式灵活性最高，但门槛也最高。适合自建节点的用户或需要高度自定义的场景。
+有技术能力的，也可以自己手写 sing-box 配置。灵活性最高，门槛也最高，适合自建节点、或者需要高度自定义的人。
 
----
+## 图形界面客户端
 
-## 使用 sing-box 的 GUI 客户端
-
-对于普通用户，直接使用命令行版本的 sing-box 门槛较高。幸运的是，有多个图形化客户端基于 sing-box 内核开发，大幅降低了使用难度。
+普通用户直接用命令行版的 sing-box，门槛比较高。好在有好几个图形客户端是基于 sing-box 内核做的，用起来简单很多。
 
 ### 桌面端
 
-- **sing-box 官方客户端**：sing-box 自身也在开发桌面版的图形界面，支持 macOS 和 Windows，可以直接从 [GitHub Releases](https://github.com/SagerNet/sing-box/releases) 下载
-- **Clash Nyanpasu**：支持切换 mihomo 和 sing-box 内核，提供 Clash 风格的界面
+sing-box 官方现在三个桌面平台都有客户端，都只认 sing-box JSON 配置。
+
+macOS 上是 SFM。1.14 起它不再上架 Mac App Store，要从 [GitHub Releases](https://github.com/SagerNet/sing-box/releases) 下载独立版，或者用 Homebrew 装。
+
+Windows 和 Linux 上是 1.14 版本新推出的 sing-box for Desktop（SFW、SFL），同样从 GitHub Releases 下载，Windows 要求 10 及以上。
+
+订阅格式比较杂、又想用 sing-box 内核的，可以看 Hiddify 和 Karing。两个都是 sing-box 系内核（Karing 用的是修改版），sing-box、Clash、V2Ray 格式的订阅都能导入。各平台客户端更详细的情况见 [2026 各平台代理客户端推荐清单](/posts/client-recommendations-2026/)。
 
 ### Android
 
-- **SFA（sing-box for Android）**：sing-box 的官方 Android 客户端，可以从 [Google Play](https://play.google.com/store/apps/details?id=io.nekohasekai.sfa) 或 GitHub 下载
-- **NekoBox for Android**：由 [MatsuriDayo](https://github.com/MatsuriDayo/NekoBoxForAndroid) 开发，支持 sing-box 内核，界面友好
+官方客户端是 SFA（sing-box for Android），可以从 [Google Play](https://play.google.com/store/apps/details?id=io.nekohasekai.sfa)、F-Droid 或 GitHub 下载。
+
+第三方的有 NekoBox for Android，由 [MatsuriDayo](https://github.com/MatsuriDayo/NekoBoxForAndroid) 开发，支持 sing-box 内核，界面也友好。
+
+**NekoBox 的 README 写明，Google Play 上的版本自 2024 年 5 月起已被第三方控制，要用只从 GitHub Releases 下载。**
 
 ### iOS
 
-- **SFI（sing-box for iOS）**：sing-box 的官方 iOS 客户端，在 App Store 上架（需要非中国区 Apple ID）
-
----
+官方客户端 SFI（sing-box for iOS）在 1.14.0 换了开发者账号，现在以“sing-box MT”为名重新上架 App Store（美区免费，要求 iOS 15.0 以上）。下载需要非中国区的 Apple ID。
 
 ## 命令行使用
 
-对于服务器部署或高级用户，sing-box 的命令行使用很直接：
+服务器部署，或者习惯用命令行的，sing-box 用起来很直接：
 
 ```bash
 # 运行
@@ -294,16 +289,17 @@ sing-box format -c config.json
 sing-box version
 ```
 
-配置文件默认位置因平台而异：
-- Linux：`/etc/sing-box/config.json`
-- macOS：`~/Library/Application Support/sing-box/config.json`
-- Windows：程序所在目录下的 `config.json`
+`format` 默认只把格式化后的结果打印出来，加 `-w` 才会写回文件。
 
----
+配置文件放哪里，要看你怎么运行它。命令行不带 `-c` 的话，sing-box 默认读当前工作目录下的 `config.json`。Windows 上一般把 `config.json` 和程序放在同一个目录，在那个目录里运行即可。
+
+Linux 上用官方安装包装好的 systemd 服务，读的是 `/etc/sing-box` 目录，配置写进 `/etc/sing-box/config.json` 即可。
+
+macOS 用 Homebrew 的服务来启动的话，读的是 Homebrew 前缀下的 `etc/sing-box/config.json`（Apple 芯片的 Mac 一般是 `/opt/homebrew/etc/sing-box/config.json`）。
 
 ## sing-box 与 mihomo 的比较
 
-这是很多用户关心的问题。两者都是优秀的代理内核，但设计哲学不同。
+这是很多人关心的问题。两个都是优秀的代理内核，只是设计思路不同。
 
 | 对比维度 | sing-box | mihomo（Clash Meta） |
 |---------|---------|---------------------|
@@ -314,24 +310,23 @@ sing-box version
 | 客户端生态 | 自有客户端（SFA/SFI）+ 少量第三方 | 大量 Clash 生态客户端（Verge Rev、Nyanpasu 等） |
 | 订阅兼容 | 自有格式，Clash 格式需要转换 | 完全兼容 Clash 订阅格式 |
 | 社区规模 | 增长中，但相对较小 | 成熟且庞大的 Clash 社区 |
-| 学习曲线 | 较陡——JSON 配置需要理解完整结构 | 较缓——大量教程和现成配置可参考 |
+| 学习曲线 | 较陡（JSON 配置需要理解完整结构） | 较缓（大量教程和现成配置可参考） |
 
-### 该选哪个？
+### 怎么选
 
-- **如果你是新手**，先用 mihomo（通过 Clash Verge Rev 等客户端），因为生态成熟、教程多、机场支持好。
-- **如果你是高级用户**，sing-box 的架构更现代，配置结构更清晰，适合需要深度自定义的场景。
-- **如果你用 iOS**，sing-box 的官方客户端 SFI 是一个值得关注的选择。
-- **如果你自建节点**，两者都可以作为服务端使用，sing-box 在这方面的文档更完善。
+新手先通过 Clash Verge Rev 这类客户端用 mihomo 即可，生态成熟、教程多，机场支持也好。
 
-实际上，两个项目的开发者之间也有交流和相互借鉴。它们更像是同一领域的不同设计方案，而非对立的竞争关系。
+高级用户可以选 sing-box。它的架构更现代，配置结构更清晰，适合需要深度自定义的场景。
 
----
+用 iOS 的话，sing-box 的官方客户端（现在叫 sing-box MT）值得关注。
+
+自建节点的，两个都能当服务端用，sing-box 在这方面的文档更完善。
+
+另外，两个项目的开发者之间也有交流和互相借鉴。可以把它们看成同一个领域里的两种设计方案，按自己的需求挑吧。
 
 ## 从 Clash 迁移到 sing-box
 
-如果你现在使用 Clash 生态并考虑尝试 sing-box，需要注意以下变化：
-
-### 配置概念映射
+现在用 Clash、想试试 sing-box 的话，配置里的概念大致这么对应：
 
 | Clash 概念 | sing-box 对应 |
 |-----------|-------------|
@@ -343,41 +338,27 @@ sing-box version
 | tun.enable | inbounds 中添加 tun 类型 |
 | mixed-port | inbounds 中添加 mixed 类型 |
 
-### 主要差异
+sing-box 没有 proxy-providers 这个概念。订阅管理由 SFA、SFI 这些客户端负责，内核本身不管订阅更新。
 
-1. **没有 proxy-providers 的概念**：sing-box 的订阅管理由客户端（如 SFA/SFI）处理，内核本身不负责订阅更新
-2. **规则匹配逻辑略有不同**：sing-box 的路由规则在单条 rule 中支持多个条件，这些条件之间是 AND 关系（Clash 中每条规则只有一个条件）
-3. **DNS 配置更灵活**：sing-box 的 DNS 分流可以基于更多维度，包括出站标签
+规则匹配逻辑也略有不同。sing-box 的一条路由规则里可以写多个条件：不同类别的条件之间是 AND 关系，同一类里的条件（比如同属目标地址的 `domain_suffix` 和 `ip_cidr`）之间是 OR，命中一个就算。Clash 的普通规则一条只写一个条件，要组合条件得用 AND、OR、NOT 这类逻辑规则。
 
----
+DNS 配置也更灵活，sing-box 的 DNS 分流可以基于更多维度，包括出站标签。不过按出站标签匹配的 `outbound` 规则项，1.12.0 起已经标记为弃用了。
 
 ## 常见问题
 
-### Q: sing-box 适合新手吗？
+sing-box 适合新手吗？看你怎么用。如果用 SFA、SFI 这类图形客户端，配上机场提供的 sing-box 格式订阅，上手难度和 Clash 客户端差不多。要是得自己手写 JSON 配置，门槛就高不少了。
 
-取决于使用方式。如果通过 SFA / SFI 等图形化客户端配合机场提供的 sing-box 格式订阅使用，上手难度和 Clash 客户端差不多。但如果需要手动编写 JSON 配置，门槛会高不少。
+机场不提供 sing-box 格式的订阅怎么办？可以用订阅转换服务把 Clash 格式转成 sing-box 格式；也可以换一个能解析多种订阅格式的 sing-box 系客户端，比如 Hiddify、Karing；或者继续用 Clash 生态的客户端，没必要强行迁移。
 
-### Q: 我的机场不提供 sing-box 格式订阅怎么办？
+sing-box 比 mihomo 快吗？绝大多数场景下，两者的性能差异可以忽略不计。代理速度的瓶颈几乎总是在节点本身（服务器带宽、线路质量、延迟），很少卡在内核的处理速度上。所以别因为一句“性能更好”就盲目切换哦。
 
-几个选择：（1）使用订阅转换服务将 Clash 格式转为 sing-box 格式；（2）使用同时支持 Clash 和 sing-box 的客户端（如 Clash Nyanpasu）；（3）继续使用 Clash 生态的客户端——没必要强行迁移。
+sing-box 是免费的吗？内核完全免费，而且开源。官方客户端 SFA 和 SFI 也是免费的（SFI 现在叫 sing-box MT，在 App Store 免费下载）。
 
-### Q: sing-box 比 mihomo 快吗？
-
-在绝大多数使用场景下，两者的性能差异可以忽略不计。代理速度的瓶颈几乎总是在节点本身（服务器带宽、线路质量、延迟），而不是在内核的处理速度上。不要因为"性能更好"这样的说法就盲目切换。
-
-### Q: sing-box 是免费的吗？
-
-sing-box 内核完全免费且开源。官方客户端 SFA 和 SFI 也是免费的（SFI 在 App Store 免费下载）。
-
-### Q: 配置文件有语法错误怎么排查？
-
-运行 `sing-box check -c config.json`，它会指出配置文件中的语法错误和位置。JSON 格式最常见的错误是多余的逗号（JSON 不允许末尾逗号）和引号遗漏。
-
----
+配置文件有语法错误怎么排查？运行 `sing-box check -c config.json` 即可，它会指出语法错误和出错的位置，具体到第几行第几列。JSON 最常见的错误是多了逗号（JSON 不允许末尾逗号）和漏了引号。
 
 ## 相关资源
 
-- [sing-box GitHub 仓库](https://github.com/SagerNet/sing-box) —— 项目源码和发布
-- [sing-box 官方文档](https://sing-box.sagernet.org/) —— 完整的配置参考
-- [NekoBox for Android](https://github.com/MatsuriDayo/NekoBoxForAndroid) —— 支持 sing-box 的 Android 客户端
-- [sing-box 配置示例集合](https://sing-box.sagernet.org/configuration/) —— 官方配置示例
+- [sing-box GitHub 仓库](https://github.com/SagerNet/sing-box)：项目源码和发布
+- [sing-box 官方文档](https://sing-box.sagernet.org/)：完整的配置参考
+- [NekoBox for Android](https://github.com/MatsuriDayo/NekoBoxForAndroid)：支持 sing-box 的 Android 客户端
+- [sing-box 配置文档](https://sing-box.sagernet.org/configuration/)：各个配置模块的官方说明

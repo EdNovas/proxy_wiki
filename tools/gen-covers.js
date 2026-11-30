@@ -120,7 +120,104 @@ const covers = [
         <circle cx="800" cy="320" r="34" fill="none" stroke="${a}" stroke-opacity="0.3" stroke-width="7"/>
         <path d="M800 286 A34 34 0 0 1 834 320" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round"/></g>`,
   },
+  {
+    slug: 'browser-proxy', accent: '#60a5fa', accent2: '#a78bfa',
+    title: '浏览器代理设置', subtitle: 'SYSTEM PROXY · ZEROOMEGA · PAC',
+    icon: (a) => `<g>
+        <rect x="390" y="130" width="420" height="250" rx="16" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <rect x="390" y="130" width="420" height="44" rx="16" fill="#1e293b"/>
+        <rect x="390" y="158" width="420" height="16" fill="#1e293b"/>
+        <circle cx="416" cy="152" r="6" fill="#f87171"/><circle cx="436" cy="152" r="6" fill="#fbbf24"/><circle cx="456" cy="152" r="6" fill="#4ade80"/>
+        <rect x="480" y="141" width="250" height="22" rx="11" fill="#0f172a" stroke="${a}" stroke-opacity="0.5" stroke-width="2"/>
+        <text x="496" y="158" font-family="${MONO}" font-size="14" fill="#cbd5e1" fill-opacity="0.8">127.0.0.1:7890</text>
+        <circle cx="770" cy="152" r="12" fill="none" stroke="${a}" stroke-width="4"/>
+        <path d="M770 140 V164 M758 152 H782" stroke="${a}" stroke-width="3"/>
+        <circle cx="520" cy="280" r="34" fill="none" stroke="${a}" stroke-width="6"/>
+        <path d="M486 280 H554 M520 246 C500 266 500 294 520 314 C540 294 540 266 520 246" fill="none" stroke="${a}" stroke-width="4"/>
+        <path d="M580 280 H690" stroke="${a}" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 14"/>
+        <path d="M680 262 L708 280 L680 298" fill="none" stroke="${a}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="716" y="252" width="56" height="56" rx="12" fill="${a}" fill-opacity="0.25" stroke="${a}" stroke-width="4"/></g>`,
+  },
+  {
+    slug: 'system-proxy-leftover', accent: '#f87171', accent2: '#fbbf24',
+    title: '系统代理残留排查', subtitle: '127.0.0.1:7890 · WINHTTP · NETWORKSETUP',
+    icon: (a) => `<g>
+        <rect x="400" y="160" width="250" height="170" rx="14" fill="#0f172a" stroke="${a}" stroke-opacity="0.6" stroke-width="4"/>
+        <rect x="490" y="330" width="70" height="26" fill="${a}" fill-opacity="0.3"/>
+        <rect x="455" y="354" width="140" height="10" rx="5" fill="${a}" fill-opacity="0.5"/>
+        <text x="525" y="236" text-anchor="middle" font-family="${MONO}" font-size="22" font-weight="700" fill="#cbd5e1" fill-opacity="0.85">PROXY</text>
+        <text x="525" y="272" text-anchor="middle" font-family="${MONO}" font-size="20" fill="${a}">ON</text>
+        <path d="M650 245 H700" stroke="${a}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M760 245 H800" stroke="${a}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M712 222 L738 268 M738 222 L712 268" stroke="${a}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M800 205 L850 290 H750 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="796" y="230" width="8" height="32" rx="4" fill="#fbbf24"/><circle cx="800" cy="275" r="5" fill="#fbbf24"/></g>`,
+  },
+  {
+    slug: 'lan-proxy-sharing', accent: '#34d399', accent2: '#38bdf8',
+    title: '局域网共享代理', subtitle: 'ALLOW-LAN · MIXED-PORT · WI-FI PROXY',
+    icon: (a) => `<g>
+        <path d="M600 255 L440 170 M600 255 L440 340 M600 255 L770 165 M600 255 L770 345" stroke="${a}" stroke-opacity="0.55" stroke-width="4" stroke-dasharray="10 8"/>
+        <rect x="545" y="205" width="110" height="80" rx="10" fill="#0f172a" stroke="${a}" stroke-width="5"/>
+        <rect x="580" y="285" width="40" height="16" fill="${a}" fill-opacity="0.4"/>
+        <rect x="560" y="300" width="80" height="8" rx="4" fill="${a}" fill-opacity="0.6"/>
+        <rect x="418" y="132" width="44" height="76" rx="9" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <circle cx="440" cy="196" r="4" fill="${a}"/>
+        <rect x="400" y="312" width="84" height="56" rx="6" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <rect x="430" y="368" width="24" height="10" fill="${a}" fill-opacity="0.5"/>
+        <path d="M730 140 H810 A26 26 0 0 1 810 192 H730 A26 26 0 0 1 730 140 Z" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <path d="M722 166 H746 M734 154 V178" stroke="${a}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="806" cy="160" r="5" fill="${a}"/><circle cx="820" cy="174" r="5" fill="${a}"/>
+        <rect x="735" y="320" width="70" height="50" rx="8" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <path d="M752 338 Q770 326 788 338" fill="none" stroke="${a}" stroke-width="3"/><path d="M760 350 Q770 343 780 350" fill="none" stroke="${a}" stroke-width="3"/></g>`,
+  },
+  {
+    slug: 'traffic-usage', accent: '#fbbf24', accent2: '#f472b6',
+    title: '流量消耗排查', subtitle: 'CONNECTIONS · RULES · DIRECT',
+    icon: (a) => {
+      const bars = [70, 120, 95, 210, 150, 80, 60];
+      return `<g>
+        <path d="M410 380 H800" stroke="#cbd5e1" stroke-opacity="0.4" stroke-width="3"/>
+        ${bars.map((h, i) => `<rect x="${425 + i * 52}" y="${380 - h}" width="34" height="${h}" rx="6" fill="${i === 3 ? a : '#0f172a'}" fill-opacity="${i === 3 ? 0.9 : 1}" stroke="${a}" stroke-opacity="${i === 3 ? 1 : 0.55}" stroke-width="3"/>`).join('')}
+        <path d="M442 300 L494 252 L546 280 L598 160 L650 220 L702 290 L754 310" fill="none" stroke="#f472b6" stroke-width="4" stroke-linejoin="round" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <circle cx="598" cy="132" r="24" fill="#0f172a" stroke="${a}" stroke-width="5"/>
+        <text x="598" y="142" text-anchor="middle" font-family="${MONO}" font-size="26" font-weight="700" fill="${a}">!</text></g>`;
+    },
+  },
+  {
+    slug: 'clash-dashboard', accent: '#a78bfa', accent2: '#2dd4bf',
+    title: 'mihomo Web 面板', subtitle: 'METACUBEXD · ZASHBOARD · RESTFUL API',
+    icon: (a) => `<g>
+        <rect x="380" y="130" width="440" height="250" rx="16" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <rect x="380" y="130" width="90" height="250" rx="16" fill="#1e293b"/>
+        <rect x="454" y="130" width="16" height="250" fill="#1e293b"/>
+        ${[165, 205, 245, 285].map((y, i) => `<rect x="402" y="${y}" width="46" height="12" rx="6" fill="${a}" fill-opacity="${i === 1 ? 0.9 : 0.35}"/>`).join('')}
+        <rect x="495" y="155" width="145" height="90" rx="10" fill="none" stroke="${a}" stroke-opacity="0.6" stroke-width="3"/>
+        <path d="M510 225 L540 200 L565 212 L595 178 L625 190" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="655" y="155" width="145" height="90" rx="10" fill="none" stroke="${a}" stroke-opacity="0.6" stroke-width="3"/>
+        <text x="727" y="212" text-anchor="middle" font-family="${MONO}" font-size="30" font-weight="700" fill="${a}">42ms</text>
+        ${[268, 298, 328].map((y, i) => `<rect x="495" y="${y}" width="305" height="20" rx="6" fill="#cbd5e1" fill-opacity="${0.18 - i * 0.04}"/><circle cx="785" cy="${y + 10}" r="5" fill="${i === 2 ? '#f87171' : '#4ade80'}"/>`).join('')}</g>`,
+  },
+  {
+    slug: 'http-vs-socks5', accent: '#2dd4bf', accent2: '#60a5fa',
+    title: 'HTTP 代理与 SOCKS5', subtitle: 'CONNECT · UDP ASSOCIATE · SOCKS5H',
+    icon: (a) => `<g>
+        <rect x="390" y="150" width="170" height="80" rx="14" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <text x="475" y="200" text-anchor="middle" font-family="${MONO}" font-size="26" font-weight="700" fill="#f1f5f9">HTTP</text>
+        <rect x="390" y="280" width="170" height="80" rx="14" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <text x="475" y="330" text-anchor="middle" font-family="${MONO}" font-size="26" font-weight="700" fill="#f1f5f9">SOCKS5</text>
+        <path d="M570 190 H690" stroke="${a}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M676 178 L692 190 L676 202" fill="none" stroke="${a}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="630" y="176" text-anchor="middle" font-family="${MONO}" font-size="15" fill="${a}">CONNECT</text>
+        <path d="M570 312 H690" stroke="${a}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M570 336 H690" stroke="#60a5fa" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 10"/>
+        <path d="M676 300 L692 312 L676 324" fill="none" stroke="${a}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="630" y="366" text-anchor="middle" font-family="${MONO}" font-size="15" fill="#60a5fa">TCP + UDP</text>
+        <circle cx="770" cy="255" r="58" fill="#0f172a" stroke="${a}" stroke-width="5"/>
+        <path d="M712 255 H828 M770 197 C742 225 742 285 770 313 C798 285 798 225 770 197" fill="none" stroke="${a}" stroke-width="4"/></g>`,
+  },
 ];
+
 
 const only = process.argv.slice(2);
 for (const c of covers.filter(c => !only.length || only.includes(c.slug))) {
