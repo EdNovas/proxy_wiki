@@ -113,12 +113,12 @@ dest 的条件分两种：前三条必须满足，后三条是加分项。
 |-----------|------|
 | `www.apple.com:443` | 全球流量巨大，TLS 配置标准，CDN 节点广泛；但新版 Xray 会对 apple、icloud 目标打印警告，不建议再用 |
 | `www.microsoft.com:443` | 企业级稳定性，全球 CDN；但新版 Xray 同样会打印警告，不建议再用 |
-| `www.samsung.com:443` | 高流量，TLS 1.3 + H2 支持完善 |
+| `www.samsung.com:443` | 高流量，TLS 1.3 + H2 支持完善；根路径会按访问者 IP 所在地区 301 跳转（2026-12-12 从法国机房实测跳到 `/fr/`），等于把 VPS 所在地区告诉了探测者 |
 | `addons.mozilla.org:443` | Mozilla 官方站点，配置规范 |
-| `dl.google.com:443` | Google 下载服务器，高流量，低延迟 |
-| `www.lovelive-anime.jp:443` | 日本站点，适合日本节点 |
-| `www.swift.com:443` | 金融基础设施站点，流量稳定 |
-| `www.tesla.com:443` | 高流量商业站点 |
+| `dl.google.com:443` | Google 下载服务器，高流量，低延迟；但根路径 `/` 会 302 跳转到 `www.google.com/chrome`（2026-12-12 实测），和 REALITY README 的“域名非跳转用”不符，也没有 OCSP stapling |
+| `www.lovelive-anime.jp:443` | 日本站点，适合日本节点；裸 curl 请求返回 403，带浏览器 User-Agent 才返回 200（2026-12-12 实测） |
+| `www.swift.com:443` | 金融基础设施站点，流量稳定；从数据中心 IP 访问时，即使带浏览器 User-Agent 也返回 403（2026-12-12 从法国机房实测） |
+| `www.tesla.com:443` | 高流量商业站点；从数据中心 IP 访问时，即使带浏览器 User-Agent 也返回 403（2026-12-12 从法国机房实测） |
 
 `www.apple.com` 和 `www.microsoft.com` 以前常被当成通用起点（社区用得多，流量大、全球 CDN 覆盖），现在不建议了。
 
@@ -179,6 +179,10 @@ curl -o /dev/null -s -w "%{http_code}" https://www.apple.com
 ```
 
 DNS 解析返回了异常 IP，或者连接超时，说明这个域名不适合当 dest。
+
+注意，这里拿到的 HTTP 状态码跟 User-Agent 和来源 IP 都有关系。不少大站对裸 curl 或数据中心 IP 直接回 403、429、503，换成浏览器 User-Agent 又正常了。所以返回 403 不等于被 GFW 封锁，建议同一分钟用浏览器 User-Agent 再测一次（加 `-A "Mozilla/5.0 ..."`）。反过来，如果从你的 VPS 上用浏览器 User-Agent 访问也一直是 403，那探测者经你的服务器转发到 dest 时，看到的也是一张错误页，这样的目标站最好换掉。
+
+另外用 `curl -o /dev/null -s -w "%{http_code} %{redirect_url}"` 能顺便看到根路径有没有跳转，跳转的目标站不符合 README 里“域名非跳转用”这一条。
 
 ### 检查证书信息
 
@@ -276,3 +280,4 @@ dest 换证书会影响我的节点吗？大网站定期轮换证书是正常行
 - [REALITY 项目](https://github.com/XTLS/REALITY)：Reality 协议的源码和文档
 - [Xray-core 官方文档](https://xtls.github.io/)：Xray 的配置参考
 - [VLESS+Reality 深度解析](/posts/vless-reality-deep-dive/)：站内的详细技术解读
+- [REALITY dest 实测数据](https://ricco020.github.io/xray-reality-dest-measurements/)：12 个常见 dest 从同一台 VPS 测得的握手大小、OCSP stapling、TCP 延迟、根路径跳转，以及裸 curl 和浏览器 User-Agent 下的状态码，测量脚本和 CSV 在 [xray-reality-dest-probe](https://gitlab.com/ler.eric/xray-reality-dest-probe)，可以在自己的 VPS 上重跑
