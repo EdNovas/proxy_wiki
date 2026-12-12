@@ -117,7 +117,7 @@ dest 的条件分两种：前三条必须满足，后三条是加分项。
 | `addons.mozilla.org:443` | Mozilla 官方站点，配置规范 |
 | `dl.google.com:443` | Google 下载服务器，高流量，低延迟；但根路径 `/` 会 302 跳转到 `www.google.com/chrome`（2026-12-12 实测），和 REALITY README 的“域名非跳转用”不符，也没有 OCSP stapling |
 | `www.lovelive-anime.jp:443` | 日本站点，适合日本节点；裸 curl 请求返回 403，带浏览器 User-Agent 才返回 200（2026-12-12 实测） |
-| `www.swift.com:443` | 金融基础设施站点，流量稳定；从数据中心 IP 访问时，即使带浏览器 User-Agent 也返回 403（2026-12-12 从法国机房实测） |
+| `www.swift.com:443` | 金融基础设施站点，流量稳定；但 2026-12-12 实测它只协商 TLS 1.3，`-alpn h2` 时没有协商出 h2（No ALPN negotiated），不满足上面的必须条件，而且从数据中心 IP 带浏览器 User-Agent 访问也返回 403 |
 | `www.tesla.com:443` | 高流量商业站点；从数据中心 IP 访问时，即使带浏览器 User-Agent 也返回 403（2026-12-12 从法国机房实测） |
 
 `www.apple.com` 和 `www.microsoft.com` 以前常被当成通用起点（社区用得多，流量大、全球 CDN 覆盖），现在不建议了。
