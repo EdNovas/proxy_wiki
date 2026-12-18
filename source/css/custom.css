@@ -524,14 +524,19 @@
   }
 }
 
-/* EdNovas云 介绍：the theme gives table cells no horizontal padding, so narrow
-   columns run into each other on phones. */
+/* EdNovas云 介绍 and 回国路由器: the theme gives table cells no horizontal
+   padding, so narrow columns run into each other on phones, and the short
+   row labels in the first column break one character per line. */
 #post-ednovas-cloud .article-entry th,
-#post-ednovas-cloud .article-entry td {
+#post-ednovas-cloud .article-entry td,
+#post-back-to-china-router .article-entry th,
+#post-back-to-china-router .article-entry td {
   padding-right: 0.75em;
 }
 
-#post-ednovas-cloud .article-entry td:first-child {
+#post-ednovas-cloud .article-entry td:first-child,
+#post-back-to-china-router .article-entry th:first-child,
+#post-back-to-china-router .article-entry td:first-child {
   white-space: nowrap;
 }
 

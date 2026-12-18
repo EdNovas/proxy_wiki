@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#171b36"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.5"><stop offset="0" stop-color="#818cf8" stop-opacity="0.32"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+  <line x1="90" y1="120" x2="330" y2="90" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="90" y1="120" x2="160" y2="360" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="160" y1="360" x2="210" y2="560" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="160" y1="360" x2="260" y2="250" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="260" y1="250" x2="330" y2="90" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="1050" y1="110" x2="880" y2="70" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="1050" y1="110" x2="1000" y2="300" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="1000" y1="300" x2="1110" y2="420" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="1110" y1="420" x2="960" y2="580" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><line x1="1000" y1="300" x2="960" y2="580" stroke="#818cf8" stroke-opacity="0.18" stroke-width="1.5"/><circle cx="90" cy="120" r="5" fill="#818cf8" fill-opacity="0.45"/><circle cx="210" cy="560" r="3.5" fill="#818cf8" fill-opacity="0.45"/><circle cx="330" cy="90" r="3.5" fill="#818cf8" fill-opacity="0.45"/><circle cx="160" cy="360" r="5" fill="#818cf8" fill-opacity="0.45"/><circle cx="1050" cy="110" r="3.5" fill="#818cf8" fill-opacity="0.45"/><circle cx="1110" cy="420" r="3.5" fill="#818cf8" fill-opacity="0.45"/><circle cx="960" cy="580" r="5" fill="#818cf8" fill-opacity="0.45"/><circle cx="880" cy="70" r="3.5" fill="#818cf8" fill-opacity="0.45"/><circle cx="260" cy="250" r="3.5" fill="#818cf8" fill-opacity="0.45"/><circle cx="1000" cy="300" r="5" fill="#818cf8" fill-opacity="0.45"/>
+  <g>
+        <rect x="420" y="118" width="150" height="276" rx="26" fill="#0f172a" stroke="#818cf8" stroke-width="5"/>
+        <rect x="470" y="132" width="50" height="10" rx="5" fill="#818cf8" fill-opacity="0.5"/>
+        <text x="495" y="200" text-anchor="middle" font-family="'JetBrains Mono','Cascadia Code','Consolas','Menlo',monospace" font-size="20" font-weight="700" fill="#f1f5f9">VPN</text>
+        <rect x="455" y="216" width="80" height="38" rx="19" fill="#818cf8" fill-opacity="0.85"/>
+        <circle cx="516" cy="235" r="14" fill="#f1f5f9"/>
+        <text x="495" y="300" text-anchor="middle" font-family="'JetBrains Mono','Cascadia Code','Consolas','Menlo',monospace" font-size="16" fill="#cbd5e1" fill-opacity="0.85">Proxy Type</text>
+        <text x="495" y="330" text-anchor="middle" font-family="'JetBrains Mono','Cascadia Code','Consolas','Menlo',monospace" font-size="22" font-weight="700" fill="#818cf8">None</text>
+        <path d="M640 336 A92 92 0 0 1 824 336" fill="none" stroke="#818cf8" stroke-width="6"/>
+        <path d="M668 336 A64 64 0 0 1 796 336" fill="none" stroke="#818cf8" stroke-opacity="0.6" stroke-width="5"/>
+        <path d="M696 336 A36 36 0 0 1 768 336" fill="none" stroke="#818cf8" stroke-opacity="0.35" stroke-width="4"/>
+        <path d="M620 336 H844" stroke="#818cf8" stroke-opacity="0.5" stroke-width="3"/>
+        <path d="M580 300 C610 300 640 318 672 318" fill="none" stroke="#818cf8" stroke-width="4" stroke-dasharray="8 8"/>
+        <text x="732" y="226" text-anchor="middle" font-family="'JetBrains Mono','Cascadia Code','Consolas','Menlo',monospace" font-size="34" font-weight="700" fill="#818cf8">TUN</text></g>
+  <text x="600" y="500" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="60" font-weight="700" fill="#f1f5f9" letter-spacing="2">Shadowrocket TUN 模式</text>
+  <rect x="540" y="524" width="120" height="4" rx="2" fill="url(#acc)"/>
+  <text x="600" y="572" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="20" font-weight="600" fill="#818cf8" fill-opacity="0.9" letter-spacing="5">PROXY TYPE: NONE · ON DEMAND · TUNNEL</text>
+</svg>

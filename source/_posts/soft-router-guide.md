@@ -21,6 +21,8 @@ index_img: /images/posts/soft-router-guide.svg
 
 不过网关一出问题，全家也会一起断网，这一点在动手之前就要想好。
 
+人在海外、想让家里设备连回国内的，分流方向正好反过来，见[回国路由器推荐](/posts/back-to-china-router/)。
+
 ## 路由层代理的思路
 
 [TUN 模式](/posts/tun-vs-system-proxy/) 能接管一台设备的全部流量，前提是这台设备能装客户端。可下面这些设备通常装不了。

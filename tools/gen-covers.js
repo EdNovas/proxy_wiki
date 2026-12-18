@@ -216,6 +216,60 @@ const covers = [
         <circle cx="770" cy="255" r="58" fill="#0f172a" stroke="${a}" stroke-width="5"/>
         <path d="M712 255 H828 M770 197 C742 225 742 285 770 313 C798 285 798 225 770 197" fill="none" stroke="${a}" stroke-width="4"/></g>`,
   },
+  {
+    slug: 'v2rayn-download', accent: '#60a5fa', accent2: '#34d399',
+    title: 'v2rayN 电脑版下载', subtitle: 'WINDOWS-64.ZIP · DESKTOP · SYSTEM PROXY',
+    icon: (a) => `<g>
+        <path d="M400 140 H470 L512 182 V336 H400 Z" fill="#0f172a" stroke="${a}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M470 140 V182 H512" fill="none" stroke="${a}" stroke-width="4" stroke-linejoin="round"/>
+        ${[0, 1, 2, 3, 4].map(i => `<rect x="${i % 2 ? 452 : 440}" y="${196 + i * 16}" width="12" height="10" fill="${a}" fill-opacity="0.75"/>`).join('')}
+        <text x="456" y="314" text-anchor="middle" font-family="${MONO}" font-size="20" font-weight="700" fill="${a}">.zip</text>
+        <path d="M532 240 H592" stroke="${a}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M578 228 L594 240 L578 252" fill="none" stroke="${a}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="612" y="146" width="220" height="152" rx="12" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <rect x="702" y="298" width="40" height="20" fill="${a}" fill-opacity="0.4"/>
+        <rect x="676" y="316" width="92" height="9" rx="4" fill="${a}" fill-opacity="0.6"/>
+        <text x="722" y="206" text-anchor="middle" font-family="${MONO}" font-size="28" font-weight="700" fill="#f1f5f9">v2rayN</text>
+        <rect x="672" y="230" width="100" height="40" rx="20" fill="#1e293b" stroke="${a}" stroke-width="3"/>
+        <circle cx="692" cy="250" r="13" fill="#94a3b8"/>
+        <text x="740" y="257" text-anchor="middle" font-family="${MONO}" font-size="16" font-weight="700" fill="#cbd5e1">OFF</text></g>`,
+  },
+  {
+    slug: 'shadowrocket-tun', accent: '#818cf8', accent2: '#f472b6',
+    title: 'Shadowrocket TUN 模式', subtitle: 'PROXY TYPE: NONE · ON DEMAND · TUNNEL',
+    icon: (a) => `<g>
+        <rect x="420" y="118" width="150" height="276" rx="26" fill="#0f172a" stroke="${a}" stroke-width="5"/>
+        <rect x="470" y="132" width="50" height="10" rx="5" fill="${a}" fill-opacity="0.5"/>
+        <text x="495" y="200" text-anchor="middle" font-family="${MONO}" font-size="20" font-weight="700" fill="#f1f5f9">VPN</text>
+        <rect x="455" y="216" width="80" height="38" rx="19" fill="${a}" fill-opacity="0.85"/>
+        <circle cx="516" cy="235" r="14" fill="#f1f5f9"/>
+        <text x="495" y="300" text-anchor="middle" font-family="${MONO}" font-size="16" fill="#cbd5e1" fill-opacity="0.85">Proxy Type</text>
+        <text x="495" y="330" text-anchor="middle" font-family="${MONO}" font-size="22" font-weight="700" fill="${a}">None</text>
+        <path d="M640 336 A92 92 0 0 1 824 336" fill="none" stroke="${a}" stroke-width="6"/>
+        <path d="M668 336 A64 64 0 0 1 796 336" fill="none" stroke="${a}" stroke-opacity="0.6" stroke-width="5"/>
+        <path d="M696 336 A36 36 0 0 1 768 336" fill="none" stroke="${a}" stroke-opacity="0.35" stroke-width="4"/>
+        <path d="M620 336 H844" stroke="${a}" stroke-opacity="0.5" stroke-width="3"/>
+        <path d="M580 300 C610 300 640 318 672 318" fill="none" stroke="${a}" stroke-width="4" stroke-dasharray="8 8"/>
+        <text x="732" y="226" text-anchor="middle" font-family="${MONO}" font-size="34" font-weight="700" fill="${a}">TUN</text></g>`,
+  },
+  {
+    slug: 'back-to-china-router', accent: '#f87171', accent2: '#fbbf24',
+    title: '回国路由器', subtitle: 'GL-MT3000 · OPENCLASH · BACK TO CHINA',
+    icon: (a) => `<g>
+        <path d="M455 242 L440 168 M585 242 L600 168" stroke="${a}" stroke-width="7" stroke-linecap="round"/>
+        <rect x="420" y="240" width="200" height="76" rx="18" fill="#0f172a" stroke="${a}" stroke-width="5"/>
+        <circle cx="452" cy="278" r="6" fill="${a}"/><circle cx="476" cy="278" r="6" fill="${a}" fill-opacity="0.6"/><circle cx="500" cy="278" r="6" fill="${a}" fill-opacity="0.35"/>
+        <text x="572" y="285" text-anchor="middle" font-family="${MONO}" font-size="18" font-weight="700" fill="#cbd5e1">MT3000</text>
+        <path d="M486 212 Q520 188 554 212" fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M498 226 Q520 212 542 226" fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M630 270 C680 270 690 180 752 190" fill="none" stroke="${a}" stroke-width="4" stroke-dasharray="10 8"/>
+        <path d="M780 128 C746 128 724 152 724 184 C724 222 780 282 780 282 C780 282 836 222 836 184 C836 152 814 128 780 128 Z" fill="#0f172a" stroke="${a}" stroke-width="5"/>
+        <text x="780" y="196" text-anchor="middle" font-family="${MONO}" font-size="28" font-weight="700" fill="${a}">CN</text>
+        <rect x="660" y="318" width="92" height="58" rx="8" fill="#0f172a" stroke="${a}" stroke-width="4"/>
+        <rect x="694" y="376" width="24" height="10" fill="${a}" fill-opacity="0.5"/>
+        <path d="M684 346 L700 336 V356 Z" fill="${a}"/>
+        <path d="M620 300 C640 330 650 340 660 342" fill="none" stroke="${a}" stroke-opacity="0.55" stroke-width="3"/></g>`,
+  },
 ];
 
 

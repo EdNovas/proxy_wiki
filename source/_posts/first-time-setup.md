@@ -209,7 +209,7 @@ Shadowrocket 没有上架中国区 App Store，所以需要一个美区、港区
 
 Shadowrocket 也能测延迟：在节点列表页面点“连通性测试”，就能看到每个节点的延迟。
 
-建议打开按需连接（Settings → On Demand），满足设定的条件时会自动连上代理，不用每次手动开关。
+建议打开按需求连接（Settings → On Demand），满足设定的条件时会自动连上代理，不用每次手动开关。
 
 Shadowrocket 还支持规则模式（Settings → Global Routing → Config）。这个模式下，访问国内网站不走代理，只有国外网站才走代理，省流量，速度也更快。
 
