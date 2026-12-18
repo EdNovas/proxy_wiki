@@ -1,6 +1,7 @@
 ---
 title: Hysteria2 与 TUIC：基于 QUIC 的两个代理协议
 date: 2026-05-10
+updated: 2026-11-29
 categories:
   - 协议与原理
 tags:

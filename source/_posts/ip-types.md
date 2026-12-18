@@ -1,6 +1,7 @@
 ---
 title: "什么是原生 IP、广播 IP、住宅 IP"
 date: 2026-05-10
+updated: 2026-11-29
 categories:
   - 网络知识
 tags:

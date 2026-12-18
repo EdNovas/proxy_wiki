@@ -1,6 +1,7 @@
 ---
 title: "流媒体解锁是什么？为什么有的节点能解锁有的不能"
 date: 2026-05-10
+updated: 2026-12-18
 categories:
   - 流媒体与解锁
 tags:
@@ -58,6 +59,8 @@ index_img: /images/posts/streaming-unlock-basics.jpg
 视频这边有 Netflix、Disney+、HBO Max、Hulu（仅限美国）、BBC iPlayer（仅限英国）、Amazon Prime Video、Peacock。音乐有 Spotify 部分地区的独占内容、Apple Music 的地区差异。游戏有 Steam 的地区定价差异，部分游戏还会锁区。
 
 AI 服务也一样，ChatGPT 和 Claude 对部分地区的 IP 有访问限制，大量数据中心 IP 被封（AI 这块单独写过，见 [ChatGPT / Claude / Gemini 的 IP 策略与解锁](/posts/ai-services-unlock/)）。其他的还有 YouTube Premium 的地区定价差异、Google Play / App Store 的地区内容差异。
+
+反过来也一样：国内的音乐、视频平台对海外 IP 有版权上的地区限制，人在海外想用，就得有一个国内 IP，也就是回国节点，例子见 [EdNovas云介绍](/posts/ednovas-cloud/)的回国节点一节（利益相关：由本站站长运营）。
 
 ## “解锁”的意思
 

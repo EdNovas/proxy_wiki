@@ -1,6 +1,7 @@
 ---
 title: DNS 基础：为什么代理和 DNS 总是一起出问题
 date: 2026-05-10
+updated: 2026-11-29
 categories:
   - DNS 专题
 tags:

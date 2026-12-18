@@ -48,14 +48,16 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
   return str;
 });
 
-// 在全站页脚末尾注入"代理服务支持"一行链接。
+// 在全站页脚末尾注入一行：站长和 EdNovas云 的关系，以及赞助方的链接。
+// 这层关系要每一页都看得到，只写在关于页不够。
 // vivia 的 footer.ejs 是 hard-code，没有可配置入口；
 // 这里在每个页面渲染完后向 #footer-info 末尾追加一段 HTML。
 const FOOTER_SPONSOR_HTML =
   '<div class="footer-sponsor">' +
-  '代理服务支持：' +
-  '<a href="https://ednovas.me" target="_blank" rel="noopener">ednovas 云</a>' +
-  ' · ' +
+  '本站由 <a href="/about/">ednovas</a> 维护，站长同时运营 ' +
+  '<a href="https://ednovas.me" target="_blank" rel="noopener">EdNovas云</a>' +
+  '（<a href="/posts/ednovas-cloud/">介绍</a>）' +
+  ' · 代理服务支持：' +
   '<a href="https://translink.cc" target="_blank" rel="noopener">TransLink</a>' +
   '</div>';
 

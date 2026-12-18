@@ -471,3 +471,84 @@
     display: none;
   }
 }
+
+/* ========== 文章里嵌入的交互页面（节点地图） ========== */
+.embed-frame {
+  position: relative;
+  margin: 1.6em 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: #0f172a;
+}
+
+.embed-frame iframe {
+  display: block;
+  width: 100%;
+  height: 620px;
+  border: 0;
+  border-radius: 0;
+}
+
+/* source/js/embed-frame.js adds is-guarded: the map ignores wheel and touch input
+   until it is clicked, so scrolling past it never gets stuck inside the frame. */
+.embed-frame.is-guarded:not(.is-active) {
+  cursor: pointer;
+}
+
+.embed-frame.is-guarded:not(.is-active) iframe {
+  pointer-events: none;
+}
+
+.embed-frame.is-guarded:not(.is-active)::after {
+  content: "点一下地图，再拖动和缩放";
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #e2e8f0;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Narrow screens: the map page stacks its title, counters and legend above the
+   map, so the frame has to be taller than on desktop for the map to show. */
+@media (max-width: 768px) {
+  .embed-frame iframe {
+    height: 640px;
+  }
+}
+
+/* EdNovas云 介绍：the theme gives table cells no horizontal padding, so narrow
+   columns run into each other on phones. */
+#post-ednovas-cloud .article-entry th,
+#post-ednovas-cloud .article-entry td {
+  padding-right: 0.75em;
+}
+
+#post-ednovas-cloud .article-entry td:first-child {
+  white-space: nowrap;
+}
+
+/* Phones: slightly smaller table text so the latency ranges and plan cells
+   do not break mid-number. */
+@media (max-width: 768px) {
+  #post-ednovas-cloud .article-entry table {
+    font-size: 0.92em;
+  }
+}
+
+/* Phones: the sidebar sits below the content and spans the whole grid. Its
+   recent-post titles do not wrap, so without a zero minimum the longest title
+   sets the width of the page and every page scrolls sideways. With it, the
+   titles are cut with an ellipsis, as the theme intends. */
+@media screen and (max-width: 1023px) {
+  #main-grid #sidebar-wrapper {
+    min-width: 0;
+  }
+}

@@ -82,7 +82,9 @@ meta_generator: false
 # Date / Time format
 date_format: YYYY-MM-DD
 time_format: HH:mm:ss
-updated_option: 'mtime'
+# 'date': a post without its own `updated` counts as last changed on its publish date.
+# ('mtime' would report the CI checkout time, so every deploy looked like an edit.)
+updated_option: 'date'
 
 # Pagination
 per_page: 25
@@ -109,6 +111,7 @@ search:
 
 # Sitemap
 sitemap:
+  template: ./sitemap_template.xml
   path: sitemap.xml
   rel: true
   tags: true

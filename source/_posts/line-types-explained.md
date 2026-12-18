@@ -1,6 +1,7 @@
 ---
 title: "直连 vs 中转 vs CDN：线路类型与成本分析"
 date: 2026-05-10
+updated: 2026-11-29
 categories:
   - 运营与架构
 tags:

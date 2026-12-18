@@ -1,0 +1,481 @@
+{
+ "source": "https://map.ednovas.xyz/",
+ "retrieved": "2026-12-18",
+ "regions": [
+  {
+   "id": "CN",
+   "name": "中国",
+   "count": 27
+  },
+  {
+   "id": "HK",
+   "name": "香港",
+   "count": 9
+  },
+  {
+   "id": "CA",
+   "name": "加拿大",
+   "count": 7
+  },
+  {
+   "id": "US",
+   "name": "美国",
+   "count": 6
+  },
+  {
+   "id": "JP",
+   "name": "日本",
+   "count": 4
+  },
+  {
+   "id": "SG",
+   "name": "新加坡",
+   "count": 3
+  },
+  {
+   "id": "TW",
+   "name": "台湾",
+   "count": 2
+  },
+  {
+   "id": "GL",
+   "name": "格陵兰",
+   "count": 1
+  },
+  {
+   "id": "BM",
+   "name": "百慕大",
+   "count": 1
+  },
+  {
+   "id": "CU",
+   "name": "古巴",
+   "count": 1
+  },
+  {
+   "id": "BB",
+   "name": "巴巴多斯",
+   "count": 1
+  },
+  {
+   "id": "AW",
+   "name": "阿鲁巴",
+   "count": 1
+  },
+  {
+   "id": "AG",
+   "name": "安提瓜和巴布达",
+   "count": 1
+  },
+  {
+   "id": "CR",
+   "name": "哥斯达黎加",
+   "count": 1
+  },
+  {
+   "id": "MX",
+   "name": "墨西哥",
+   "count": 1
+  },
+  {
+   "id": "CO",
+   "name": "哥伦比亚",
+   "count": 1
+  },
+  {
+   "id": "PA",
+   "name": "巴拿马",
+   "count": 1
+  },
+  {
+   "id": "EC",
+   "name": "厄瓜多尔",
+   "count": 1
+  },
+  {
+   "id": "PE",
+   "name": "秘鲁",
+   "count": 1
+  },
+  {
+   "id": "SD",
+   "name": "苏丹",
+   "count": 1
+  },
+  {
+   "id": "SO",
+   "name": "索马里",
+   "count": 1
+  },
+  {
+   "id": "BR",
+   "name": "巴西",
+   "count": 1
+  },
+  {
+   "id": "AR",
+   "name": "阿根廷",
+   "count": 1
+  },
+  {
+   "id": "AQ",
+   "name": "南极",
+   "count": 1
+  },
+  {
+   "id": "CH",
+   "name": "瑞士",
+   "count": 1
+  },
+  {
+   "id": "SM",
+   "name": "圣马力诺",
+   "count": 1
+  },
+  {
+   "id": "SE",
+   "name": "瑞典",
+   "count": 1
+  },
+  {
+   "id": "GB",
+   "name": "英国",
+   "count": 1
+  },
+  {
+   "id": "DK",
+   "name": "丹麦",
+   "count": 1
+  },
+  {
+   "id": "DE",
+   "name": "德国",
+   "count": 1
+  },
+  {
+   "id": "NL",
+   "name": "荷兰",
+   "count": 1
+  },
+  {
+   "id": "VA",
+   "name": "梵蒂冈",
+   "count": 1
+  },
+  {
+   "id": "IT",
+   "name": "意大利",
+   "count": 1
+  },
+  {
+   "id": "ES",
+   "name": "西班牙",
+   "count": 1
+  },
+  {
+   "id": "GI",
+   "name": "直布罗陀",
+   "count": 1
+  },
+  {
+   "id": "LU",
+   "name": "卢森堡",
+   "count": 1
+  },
+  {
+   "id": "PT",
+   "name": "葡萄牙",
+   "count": 1
+  },
+  {
+   "id": "GR",
+   "name": "希腊",
+   "count": 1
+  },
+  {
+   "id": "AT",
+   "name": "奥地利",
+   "count": 1
+  },
+  {
+   "id": "RO",
+   "name": "罗马尼亚",
+   "count": 1
+  },
+  {
+   "id": "FO",
+   "name": "法罗群岛",
+   "count": 1
+  },
+  {
+   "id": "HR",
+   "name": "克罗地亚",
+   "count": 1
+  },
+  {
+   "id": "MK",
+   "name": "北马其顿",
+   "count": 1
+  },
+  {
+   "id": "SI",
+   "name": "斯洛文尼亚",
+   "count": 1
+  },
+  {
+   "id": "RS",
+   "name": "塞尔维亚",
+   "count": 1
+  },
+  {
+   "id": "CZ",
+   "name": "捷克",
+   "count": 1
+  },
+  {
+   "id": "HU",
+   "name": "匈牙利",
+   "count": 1
+  },
+  {
+   "id": "ME",
+   "name": "黑山",
+   "count": 1
+  },
+  {
+   "id": "LT",
+   "name": "立陶宛",
+   "count": 1
+  },
+  {
+   "id": "IL",
+   "name": "以色列",
+   "count": 1
+  },
+  {
+   "id": "TR",
+   "name": "土耳其",
+   "count": 1
+  },
+  {
+   "id": "MD",
+   "name": "摩尔多瓦",
+   "count": 1
+  },
+  {
+   "id": "EE",
+   "name": "爱沙尼亚",
+   "count": 1
+  },
+  {
+   "id": "KG",
+   "name": "吉尔吉斯斯坦",
+   "count": 1
+  },
+  {
+   "id": "AZ",
+   "name": "阿塞拜疆",
+   "count": 1
+  },
+  {
+   "id": "UZ",
+   "name": "乌兹别克斯坦",
+   "count": 1
+  },
+  {
+   "id": "RU",
+   "name": "俄罗斯",
+   "count": 1
+  },
+  {
+   "id": "TM",
+   "name": "土库曼斯坦",
+   "count": 1
+  },
+  {
+   "id": "ZW",
+   "name": "津巴布韦",
+   "count": 1
+  },
+  {
+   "id": "UA",
+   "name": "乌克兰",
+   "count": 1
+  },
+  {
+   "id": "GQ",
+   "name": "赤道几内亚",
+   "count": 1
+  },
+  {
+   "id": "YE",
+   "name": "也门",
+   "count": 1
+  },
+  {
+   "id": "SA",
+   "name": "沙特阿拉伯",
+   "count": 1
+  },
+  {
+   "id": "QA",
+   "name": "卡塔尔",
+   "count": 1
+  },
+  {
+   "id": "ML",
+   "name": "马里",
+   "count": 1
+  },
+  {
+   "id": "AF",
+   "name": "阿富汗",
+   "count": 1
+  },
+  {
+   "id": "PK",
+   "name": "巴基斯坦",
+   "count": 1
+  },
+  {
+   "id": "BH",
+   "name": "巴林",
+   "count": 1
+  },
+  {
+   "id": "ZA",
+   "name": "南非",
+   "count": 1
+  },
+  {
+   "id": "AO",
+   "name": "安哥拉",
+   "count": 1
+  },
+  {
+   "id": "NG",
+   "name": "尼日利亚",
+   "count": 1
+  },
+  {
+   "id": "TN",
+   "name": "突尼斯",
+   "count": 1
+  },
+  {
+   "id": "EG",
+   "name": "埃及",
+   "count": 1
+  },
+  {
+   "id": "PH",
+   "name": "菲律宾",
+   "count": 1
+  },
+  {
+   "id": "AM",
+   "name": "亚美尼亚",
+   "count": 1
+  },
+  {
+   "id": "VN",
+   "name": "越南",
+   "count": 1
+  },
+  {
+   "id": "TH",
+   "name": "泰国",
+   "count": 1
+  },
+  {
+   "id": "KH",
+   "name": "柬埔寨",
+   "count": 1
+  },
+  {
+   "id": "MM",
+   "name": "缅甸",
+   "count": 1
+  },
+  {
+   "id": "BD",
+   "name": "孟加拉国",
+   "count": 1
+  },
+  {
+   "id": "LA",
+   "name": "老挝",
+   "count": 1
+  },
+  {
+   "id": "NP",
+   "name": "尼泊尔",
+   "count": 1
+  },
+  {
+   "id": "MY",
+   "name": "马来西亚",
+   "count": 1
+  },
+  {
+   "id": "BT",
+   "name": "不丹",
+   "count": 1
+  },
+  {
+   "id": "ID",
+   "name": "印度尼西亚",
+   "count": 1
+  },
+  {
+   "id": "IN",
+   "name": "印度",
+   "count": 1
+  },
+  {
+   "id": "GU",
+   "name": "关岛",
+   "count": 1
+  },
+  {
+   "id": "TL",
+   "name": "东帝汶",
+   "count": 1
+  },
+  {
+   "id": "SB",
+   "name": "所罗门群岛",
+   "count": 1
+  },
+  {
+   "id": "FJ",
+   "name": "斐济",
+   "count": 1
+  },
+  {
+   "id": "BN",
+   "name": "文莱",
+   "count": 1
+  },
+  {
+   "id": "AU",
+   "name": "澳大利亚",
+   "count": 1
+  },
+  {
+   "id": "KR",
+   "name": "韩国",
+   "count": 1
+  },
+  {
+   "id": "MO",
+   "name": "澳门",
+   "count": 1
+  },
+  {
+   "id": "MN",
+   "name": "蒙古",
+   "count": 1
+  }
+ ]
+}

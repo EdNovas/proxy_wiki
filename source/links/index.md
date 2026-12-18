@@ -1,6 +1,7 @@
 ---
 title: 友链
 date: 2024-01-01
+updated: 2026-12-18
 ---
 
 ## 友情链接
@@ -11,9 +12,9 @@ date: 2024-01-01
 
 [https://ednovas.xyz](https://ednovas.xyz)
 
-### ednovas 云
+### EdNovas云
 
-高质量国内中转代理服务
+站长自己运营的代理服务，介绍见 [EdNovas云介绍](/posts/ednovas-cloud/)
 
 [https://ednovas.me](https://ednovas.me)
 

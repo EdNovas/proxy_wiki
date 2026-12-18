@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {#- lastmod is each page's own `updated` date in Beijing time, never the build time:
+      search engines only use lastmod when it is consistently accurate. `posts` holds
+      posts and standalone pages, newest change first. -#}
+  {% for post in posts %}
+  <url>
+    <loc>{{ post.permalink | uriencode }}</loc>
+    <lastmod>{{ (post.updated or post.date).clone().utcOffset(480).format("YYYY-MM-DDTHH:mm:ssZ") }}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  {% endfor %}
+
+  <url>
+    <loc>{{ config.url | uriencode }}</loc>
+    <lastmod>{{ posts[0].updated.clone().utcOffset(480).format("YYYY-MM-DDTHH:mm:ssZ") }}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  {% for tag in tags %}
+  {%- set latest = tag.posts.sort('-updated').first() %}
+  <url>
+    <loc>{{ tag.permalink | uriencode }}</loc>
+    {%- if latest %}
+    <lastmod>{{ latest.updated.clone().utcOffset(480).format("YYYY-MM-DDTHH:mm:ssZ") }}</lastmod>
+    {%- endif %}
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  {% endfor %}
+
+  {% for cat in categories %}
+  {%- set latest = cat.posts.sort('-updated').first() %}
+  <url>
+    <loc>{{ cat.permalink | uriencode }}</loc>
+    {%- if latest %}
+    <lastmod>{{ latest.updated.clone().utcOffset(480).format("YYYY-MM-DDTHH:mm:ssZ") }}</lastmod>
+    {%- endif %}
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  {% endfor %}
+</urlset>

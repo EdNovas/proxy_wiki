@@ -1,6 +1,7 @@
 ---
 title: "月付 vs 年付、自建 vs 机场：决策框架"
 date: 2026-05-10
+updated: 2026-11-29
 categories:
   - 选择与评估
 tags:
