@@ -80,9 +80,11 @@ function cover(snapshot) {
     return `<path d="${pathGen(f)}" fill="${fill}" fill-opacity="${opacity}" stroke="${C.landStroke}" stroke-width="0.6"/>`;
   }).join('');
 
-  // One dot per region at its centroid; area grows with the node count.
+  // Countries are coloured. Only places too small to have a shape on this map get a dot,
+  // otherwise Europe and the Caribbean turn into a blob. Area grows with the node count.
+  const drawn = new Set(world.objects.countries.geometries.map(g => numericToCca2[g.id]));
   const dots = snapshot.regions
-    .filter(r => r.id !== "AQ")
+    .filter(r => r.id !== "AQ" && !drawn.has(r.id))
     .sort((a, b) => b.count - a.count) // big dots first so small ones stay on top
     .map(r => {
       const c = byCca2[r.id];
@@ -104,7 +106,7 @@ function cover(snapshot) {
   <g>${dots}</g>
   ${cloud(392, 426, 0.88)}
   <text x="490" y="478" font-family="${FONT}" font-size="62" font-weight="700" fill="${C.ink}" letter-spacing="1">EdNovas云</text>
-  <text x="${W / 2}" y="522" text-anchor="middle" font-family="${FONT}" font-size="24" font-weight="500" fill="${C.ink2}" letter-spacing="3">覆盖 90 多个国家和地区 · 多线路 · 回国线路</text>
+  <text x="${W / 2}" y="522" text-anchor="middle" font-family="${FONT}" font-size="24" font-weight="500" fill="${C.ink2}" letter-spacing="3">覆盖 200 多个国家和地区 · 多线路 · 回国线路</text>
   <g font-family="${FONT}" font-size="17" fill="${C.ink2}">
     <circle cx="386" cy="${legendY}" r="6" fill="${C.out}"/><text x="400" y="${legendY + 6}">出国节点的 IP 归属地</text>
     <circle cx="620" cy="${legendY}" r="6" fill="${C.home}"/><text x="634" y="${legendY + 6}">回国节点落地（中国大陆）</text>

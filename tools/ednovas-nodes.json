@@ -1,11 +1,11 @@
 {
  "source": "https://map.ednovas.xyz/",
- "retrieved": "2026-12-18",
+ "retrieved": "2026-12-24",
  "regions": [
   {
    "id": "CN",
    "name": "中国",
-   "count": 27
+   "count": 39
   },
   {
    "id": "HK",
@@ -13,14 +13,14 @@
    "count": 9
   },
   {
+   "id": "US",
+   "name": "美国",
+   "count": 8
+  },
+  {
    "id": "CA",
    "name": "加拿大",
    "count": 7
-  },
-  {
-   "id": "US",
-   "name": "美国",
-   "count": 6
   },
   {
    "id": "JP",
@@ -63,6 +63,121 @@
    "count": 1
   },
   {
+   "id": "SX",
+   "name": "荷属圣马丁",
+   "count": 1
+  },
+  {
+   "id": "VI",
+   "name": "美属维尔京群岛",
+   "count": 1
+  },
+  {
+   "id": "VG",
+   "name": "英属维尔京群岛",
+   "count": 1
+  },
+  {
+   "id": "MF",
+   "name": "法属圣马丁",
+   "count": 1
+  },
+  {
+   "id": "TC",
+   "name": "特克斯和凯科斯群岛",
+   "count": 1
+  },
+  {
+   "id": "BQ",
+   "name": "荷兰加勒比区",
+   "count": 1
+  },
+  {
+   "id": "CW",
+   "name": "库拉索",
+   "count": 1
+  },
+  {
+   "id": "DO",
+   "name": "多米尼加",
+   "count": 1
+  },
+  {
+   "id": "GD",
+   "name": "格林纳达",
+   "count": 1
+  },
+  {
+   "id": "TT",
+   "name": "特立尼达和多巴哥",
+   "count": 1
+  },
+  {
+   "id": "AI",
+   "name": "安圭拉",
+   "count": 1
+  },
+  {
+   "id": "BS",
+   "name": "巴哈马",
+   "count": 1
+  },
+  {
+   "id": "DM",
+   "name": "多米尼克",
+   "count": 1
+  },
+  {
+   "id": "GP",
+   "name": "瓜德罗普",
+   "count": 1
+  },
+  {
+   "id": "HT",
+   "name": "海地",
+   "count": 1
+  },
+  {
+   "id": "KN",
+   "name": "圣基茨和尼维斯",
+   "count": 1
+  },
+  {
+   "id": "KY",
+   "name": "开曼群岛",
+   "count": 1
+  },
+  {
+   "id": "PR",
+   "name": "波多黎各",
+   "count": 1
+  },
+  {
+   "id": "LC",
+   "name": "圣卢西亚",
+   "count": 1
+  },
+  {
+   "id": "MQ",
+   "name": "马提尼克",
+   "count": 1
+  },
+  {
+   "id": "MS",
+   "name": "蒙特塞拉特",
+   "count": 1
+  },
+  {
+   "id": "VC",
+   "name": "圣文森特和格林纳丁斯",
+   "count": 1
+  },
+  {
+   "id": "JM",
+   "name": "牙买加",
+   "count": 1
+  },
+  {
    "id": "AG",
    "name": "安提瓜和巴布达",
    "count": 1
@@ -80,6 +195,31 @@
   {
    "id": "CO",
    "name": "哥伦比亚",
+   "count": 1
+  },
+  {
+   "id": "BZ",
+   "name": "伯利兹",
+   "count": 1
+  },
+  {
+   "id": "GT",
+   "name": "危地马拉",
+   "count": 1
+  },
+  {
+   "id": "HN",
+   "name": "洪都拉斯",
+   "count": 1
+  },
+  {
+   "id": "NI",
+   "name": "尼加拉瓜",
+   "count": 1
+  },
+  {
+   "id": "SV",
+   "name": "萨尔瓦多",
    "count": 1
   },
   {
@@ -110,6 +250,51 @@
   {
    "id": "BR",
    "name": "巴西",
+   "count": 1
+  },
+  {
+   "id": "FK",
+   "name": "福克兰群岛",
+   "count": 1
+  },
+  {
+   "id": "GF",
+   "name": "法属圭亚那",
+   "count": 1
+  },
+  {
+   "id": "GY",
+   "name": "圭亚那",
+   "count": 1
+  },
+  {
+   "id": "SR",
+   "name": "苏里南",
+   "count": 1
+  },
+  {
+   "id": "VE",
+   "name": "委内瑞拉",
+   "count": 1
+  },
+  {
+   "id": "BO",
+   "name": "玻利维亚",
+   "count": 1
+  },
+  {
+   "id": "CL",
+   "name": "智利",
+   "count": 1
+  },
+  {
+   "id": "PY",
+   "name": "巴拉圭",
+   "count": 1
+  },
+  {
+   "id": "UY",
+   "name": "乌拉圭",
    "count": 1
   },
   {
@@ -175,6 +360,86 @@
   {
    "id": "GI",
    "name": "直布罗陀",
+   "count": 1
+  },
+  {
+   "id": "JE",
+   "name": "泽西岛",
+   "count": 1
+  },
+  {
+   "id": "IM",
+   "name": "马恩岛",
+   "count": 1
+  },
+  {
+   "id": "GG",
+   "name": "根西岛",
+   "count": 1
+  },
+  {
+   "id": "IE",
+   "name": "爱尔兰",
+   "count": 1
+  },
+  {
+   "id": "AD",
+   "name": "安道尔",
+   "count": 1
+  },
+  {
+   "id": "CY",
+   "name": "塞浦路斯",
+   "count": 1
+  },
+  {
+   "id": "FR",
+   "name": "法国",
+   "count": 1
+  },
+  {
+   "id": "MC",
+   "name": "摩纳哥",
+   "count": 1
+  },
+  {
+   "id": "MT",
+   "name": "马耳他",
+   "count": 1
+  },
+  {
+   "id": "BG",
+   "name": "保加利亚",
+   "count": 1
+  },
+  {
+   "id": "BY",
+   "name": "白俄罗斯",
+   "count": 1
+  },
+  {
+   "id": "PL",
+   "name": "波兰",
+   "count": 1
+  },
+  {
+   "id": "FI",
+   "name": "芬兰",
+   "count": 1
+  },
+  {
+   "id": "BA",
+   "name": "波黑",
+   "count": 1
+  },
+  {
+   "id": "SK",
+   "name": "斯洛伐克",
+   "count": 1
+  },
+  {
+   "id": "LI",
+   "name": "列支敦士登",
    "count": 1
   },
   {
@@ -283,6 +548,21 @@
    "count": 1
   },
   {
+   "id": "GE",
+   "name": "格鲁吉亚",
+   "count": 1
+  },
+  {
+   "id": "KZ",
+   "name": "哈萨克斯坦",
+   "count": 1
+  },
+  {
+   "id": "TJ",
+   "name": "塔吉克斯坦",
+   "count": 1
+  },
+  {
    "id": "RU",
    "name": "俄罗斯",
    "count": 1
@@ -305,6 +585,51 @@
   {
    "id": "GQ",
    "name": "赤道几内亚",
+   "count": 1
+  },
+  {
+   "id": "JO",
+   "name": "约旦",
+   "count": 1
+  },
+  {
+   "id": "PS",
+   "name": "巴勒斯坦",
+   "count": 1
+  },
+  {
+   "id": "KW",
+   "name": "科威特",
+   "count": 1
+  },
+  {
+   "id": "LB",
+   "name": "黎巴嫩",
+   "count": 1
+  },
+  {
+   "id": "IQ",
+   "name": "伊拉克",
+   "count": 1
+  },
+  {
+   "id": "SY",
+   "name": "叙利亚",
+   "count": 1
+  },
+  {
+   "id": "IR",
+   "name": "伊朗",
+   "count": 1
+  },
+  {
+   "id": "AE",
+   "name": "阿联酋",
+   "count": 1
+  },
+  {
+   "id": "OM",
+   "name": "阿曼",
    "count": 1
   },
   {
@@ -345,6 +670,211 @@
   {
    "id": "ZA",
    "name": "南非",
+   "count": 1
+  },
+  {
+   "id": "RE",
+   "name": "留尼旺",
+   "count": 1
+  },
+  {
+   "id": "YT",
+   "name": "马约特",
+   "count": 1
+  },
+  {
+   "id": "MG",
+   "name": "马达加斯加",
+   "count": 1
+  },
+  {
+   "id": "GM",
+   "name": "冈比亚",
+   "count": 1
+  },
+  {
+   "id": "GN",
+   "name": "几内亚",
+   "count": 1
+  },
+  {
+   "id": "SN",
+   "name": "塞内加尔",
+   "count": 1
+  },
+  {
+   "id": "BJ",
+   "name": "贝宁",
+   "count": 1
+  },
+  {
+   "id": "CI",
+   "name": "科特迪瓦",
+   "count": 1
+  },
+  {
+   "id": "CV",
+   "name": "佛得角",
+   "count": 1
+  },
+  {
+   "id": "GH",
+   "name": "加纳",
+   "count": 1
+  },
+  {
+   "id": "MA",
+   "name": "摩洛哥",
+   "count": 1
+  },
+  {
+   "id": "MR",
+   "name": "毛里塔尼亚",
+   "count": 1
+  },
+  {
+   "id": "TG",
+   "name": "多哥",
+   "count": 1
+  },
+  {
+   "id": "LY",
+   "name": "利比亚",
+   "count": 1
+  },
+  {
+   "id": "CM",
+   "name": "喀麦隆",
+   "count": 1
+  },
+  {
+   "id": "NE",
+   "name": "尼日尔",
+   "count": 1
+  },
+  {
+   "id": "MU",
+   "name": "毛里求斯",
+   "count": 1
+  },
+  {
+   "id": "TZ",
+   "name": "坦桑尼亚",
+   "count": 1
+  },
+  {
+   "id": "BW",
+   "name": "博茨瓦纳",
+   "count": 1
+  },
+  {
+   "id": "CD",
+   "name": "刚果(金)",
+   "count": 1
+  },
+  {
+   "id": "CF",
+   "name": "中非",
+   "count": 1
+  },
+  {
+   "id": "CG",
+   "name": "刚果(布)",
+   "count": 1
+  },
+  {
+   "id": "DJ",
+   "name": "吉布提",
+   "count": 1
+  },
+  {
+   "id": "ET",
+   "name": "埃塞俄比亚",
+   "count": 1
+  },
+  {
+   "id": "GA",
+   "name": "加蓬",
+   "count": 1
+  },
+  {
+   "id": "KE",
+   "name": "肯尼亚",
+   "count": 1
+  },
+  {
+   "id": "LR",
+   "name": "利比里亚",
+   "count": 1
+  },
+  {
+   "id": "LS",
+   "name": "莱索托",
+   "count": 1
+  },
+  {
+   "id": "MW",
+   "name": "马拉维",
+   "count": 1
+  },
+  {
+   "id": "MZ",
+   "name": "莫桑比克",
+   "count": 1
+  },
+  {
+   "id": "NA",
+   "name": "纳米比亚",
+   "count": 1
+  },
+  {
+   "id": "SL",
+   "name": "塞拉利昂",
+   "count": 1
+  },
+  {
+   "id": "SS",
+   "name": "南苏丹",
+   "count": 1
+  },
+  {
+   "id": "ST",
+   "name": "圣多美和普林西比",
+   "count": 1
+  },
+  {
+   "id": "SZ",
+   "name": "斯威士兰",
+   "count": 1
+  },
+  {
+   "id": "UG",
+   "name": "乌干达",
+   "count": 1
+  },
+  {
+   "id": "ZM",
+   "name": "赞比亚",
+   "count": 1
+  },
+  {
+   "id": "SC",
+   "name": "塞舌尔",
+   "count": 1
+  },
+  {
+   "id": "BF",
+   "name": "布基纳法索",
+   "count": 1
+  },
+  {
+   "id": "DZ",
+   "name": "阿尔及利亚",
+   "count": 1
+  },
+  {
+   "id": "RW",
+   "name": "卢旺达",
    "count": 1
   },
   {
@@ -408,6 +938,16 @@
    "count": 1
   },
   {
+   "id": "MV",
+   "name": "马尔代夫",
+   "count": 1
+  },
+  {
+   "id": "LK",
+   "name": "斯里兰卡",
+   "count": 1
+  },
+  {
    "id": "NP",
    "name": "尼泊尔",
    "count": 1
@@ -438,6 +978,56 @@
    "count": 1
   },
   {
+   "id": "MP",
+   "name": "北马里亚纳群岛",
+   "count": 1
+  },
+  {
+   "id": "PF",
+   "name": "法属波利尼西亚",
+   "count": 1
+  },
+  {
+   "id": "FM",
+   "name": "密克罗尼西亚",
+   "count": 1
+  },
+  {
+   "id": "PW",
+   "name": "帕劳",
+   "count": 1
+  },
+  {
+   "id": "CK",
+   "name": "库克群岛",
+   "count": 1
+  },
+  {
+   "id": "MH",
+   "name": "马绍尔群岛",
+   "count": 1
+  },
+  {
+   "id": "NC",
+   "name": "新喀里多尼亚",
+   "count": 1
+  },
+  {
+   "id": "PG",
+   "name": "巴布亚新几内亚",
+   "count": 1
+  },
+  {
+   "id": "WS",
+   "name": "萨摩亚",
+   "count": 1
+  },
+  {
+   "id": "AS",
+   "name": "美属萨摩亚",
+   "count": 1
+  },
+  {
    "id": "TL",
    "name": "东帝汶",
    "count": 1
@@ -465,6 +1055,11 @@
   {
    "id": "KR",
    "name": "韩国",
+   "count": 1
+  },
+  {
+   "id": "KP",
+   "name": "朝鲜",
    "count": 1
   },
   {
