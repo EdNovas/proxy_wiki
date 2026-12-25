@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
       + '  <div class="sponsor-card-buttons">'
       + '    <a href="https://ednovas.me" target="_blank" rel="noopener" class="sponsor-card-btn sponsor-card-btn-primary" style="background:linear-gradient(135deg,#3b82f6,#2563eb)"><i class="fa-solid fa-bolt"></i><span>官网地址</span></a>'
       + '    <a href="https://help.ednovas.me" target="_blank" rel="noopener" class="sponsor-card-btn sponsor-card-btn-secondary"><i class="fa-solid fa-circle-question"></i><span>使用帮助</span></a>'
-      + '    <a href="https://t.me/ednovasyun" target="_blank" rel="noopener" class="sponsor-card-btn sponsor-card-btn-secondary"><i class="fa-brands fa-telegram"></i><span>TG 群组</span></a>'
+      + '    <a href="https://ednovas.me/group" target="_blank" rel="noopener" class="sponsor-card-btn sponsor-card-btn-secondary"><i class="fa-brands fa-telegram"></i><span>TG 群组</span></a>'
       // 介绍文章自己那一页不用再放指向自己的按钮
       + (location.pathname.indexOf('/posts/ednovas-cloud') === 0 ? ''
         : '    <a href="/posts/ednovas-cloud/" class="sponsor-card-btn sponsor-card-btn-secondary"><i class="fa-solid fa-link"></i><span>详细介绍</span></a>')
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     + '      <span class="fab-sponsor-dot" style="background:#8b5cf6"></span>'
     + '      <span>TransLink<small>高审查地区 · AWS 中转</small></span>'
     + '    </a>'
-    + '    <a class="fab-sponsor-link" href="https://t.me/ednovasyun" target="_blank">'
+    + '    <a class="fab-sponsor-link" href="https://ednovas.me/group" target="_blank">'
     + '      <span class="fab-sponsor-dot" style="background:#0ea5e9"></span>'
     + '      <span>EdNovas云 TG 群</span>'
     + '    </a>'

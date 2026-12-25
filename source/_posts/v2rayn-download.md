@@ -108,7 +108,7 @@ wiki 还列了 hysteria2、naiveproxy、tuic 等其他内核，要自己下载�
 1. 海外套餐（人在海外用）：订阅链接直接按上面的步骤添加
 2. 国内套餐：不能直接用订阅链接导入。登录官网，在仪表盘的“下载配置”里下载配置文件，再在 v2rayN 里手动导入
 
-导入遇到问题，可以看帮助中心的[客户端使用说明](https://help.ednovas.me/ke-hu-duan-shi-yong-shuo-ming-1)，或者到 Telegram 用户群 [t.me/ednovasyun](https://t.me/ednovasyun) 问。
+导入遇到问题，可以看帮助中心的[客户端使用说明](https://help.ednovas.me/ke-hu-duan-shi-yong-shuo-ming-1)，或者到 Telegram 用户群 [ednovas.me/group](https://ednovas.me/group) 问。
 
 ## 开启代理
 

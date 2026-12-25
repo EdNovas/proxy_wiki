@@ -33,7 +33,7 @@ EdNovas云 是本站站长运营的机场，从 2021 年稳定运营至今。
 6. 官方客户端覆盖电脑、手机、电视、路由器和 NAS
 7. 买了套餐可以免费用站长自建的影视站 E视界
 
-官网：[ednovas.me](https://ednovas.me)，Telegram 用户群：[t.me/ednovasyun](https://t.me/ednovasyun)
+官网：[ednovas.me](https://ednovas.me)，Telegram 用户群：[ednovas.me/group](https://ednovas.me/group)
 
 ## 节点分布
 
@@ -220,4 +220,4 @@ BT 下载、扫描端口、爆破密码、攻击他人等滥用，以及分享�
 
 ### EdNovas云 的官网是哪个，打不开怎么办？
 
-官网只有 [ednovas.me](https://ednovas.me)，有冒用 EdNovas云 名字的网站，注册和付款前先看清域名。打不开的话先关掉代理，用手机流量再试；还不行就到 Telegram 用户群 [t.me/ednovasyun](https://t.me/ednovasyun) 问。
+官网只有 [ednovas.me](https://ednovas.me)，有冒用 EdNovas云 名字的网站，注册和付款前先看清域名。打不开的话先关掉代理，用手机流量再试；还不行就到 Telegram 用户群 [ednovas.me/group](https://ednovas.me/group) 问。
