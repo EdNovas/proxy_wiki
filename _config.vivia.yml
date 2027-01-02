@@ -14,7 +14,7 @@ rss: /atom.xml
 home:
   style: default           # default, detail
 
-favicon: /images/favicon.ico
+favicon: /images/avatar-icon.png
 
 # 横幅图片
 banner:
