@@ -557,3 +557,18 @@
     min-width: 0;
   }
 }
+
+/* 首页置顶文章标题前的小标签，见 scripts/pinned-badge.js */
+.pin-badge {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(99, 102, 241, 0.16);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 0.25em;
+}
